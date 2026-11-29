@@ -1,5 +1,37 @@
 # ResNet 九类训练协议
 
+## 2026-11-22 E14-GPM 第 35 轮最终模型
+
+最终模型来自官方预训练独立初始化的一条 46 轮 refit 轨迹，训练池为 24,247 条目，seed 42、batch 32、4 workers、224 像素，沿用已冻结的增强、加权 CE、AdamW、BF16、TF32 和 channels_last 配置。训练中保存 1、5、10、15、20、25、30、35、46 轮独立快照。
+
+最终交付选择第 35 轮，holdout Macro F1 为 58.68%、准确率为 75.12%，选择过程见 [模型选择](model_selection.md)。检查点中 epoch=35、best_epoch=35、refit_complete=false，原轨迹 max_epochs=46。真实检查点内容与独立验收摘要共同标识该模型。
+
+### 恢复模型
+
+第 35 轮 checkpoint 包含训练后的 ResNet、PanDerm、Gate 和分类器状态，冻结 MONET 的视觉编码器及投影权重从固定官方资产加载。MONET revision 为 `1d1efd0b8d61bde82cde22d2e93c28d73441f29e`。软件依赖版本按对应冻结实验环境准备，资产位置由使用者提供。
+
+```python
+from pathlib import Path
+
+from src.experiment import load_checkpoint
+from src.metadata_features import MetadataEncoder
+from src.models.factory import build_model, restore_model
+
+checkpoint = load_checkpoint(Path("/path/to/model/epoch-35.pt"))
+encoder = MetadataEncoder.from_dict(checkpoint["metadata"])
+model = build_model(
+    checkpoint["config"],
+    encoder.output_dim,
+    initialize=False,
+    components=checkpoint["inputs"]["components"],
+    monet_dir=Path("/path/to/pinned/monet/assets"),
+)
+restore_model(model, checkpoint["model"], checkpoint["config"])
+model.eval()
+```
+
+推理输入沿用冻结的 EXIF、RGB、缩放补边、归一化、元数据编码、模态 mask 和九类顺序。图片根目录按实际输入指定。固定 holdout 的第 35 轮重评估使用保留真实身份的探索性入口，正式 `src.infer` 入口按 `refit_complete` 检查。完整聚合结果见 [最终结果](../reports/experiments/20261122_e14_gpm_final/SUMMARY.md)。
+
 E00～E10 共 55 折已完成，各组 OOF 覆盖同一 3,968 例。E10 主模型／E07 对照分别完成
 13／14 轮 refit 和同一 1,037 例固定 holdout 评估。见 [CV 汇总](../reports/experiments/20261031_e10/SUMMARY.md)、
 [refit 记录](../reports/refit/20261031_e10_e07_v1/README.md) 和 [最终结果](../reports/holdout/20261031_holdout_e10_e07_v1/SUMMARY.md)。
