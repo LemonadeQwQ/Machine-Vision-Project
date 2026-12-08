@@ -1,0 +1,177 @@
+{
+  "E00": {
+    "cuda": "12.6",
+    "device": "NVIDIA H100 80GB HBM3 MIG 1g.10gb",
+    "python": "3.11.5",
+    "torch": "2.7.1",
+    "torchvision": "0.22.1"
+  },
+  "E01": {
+    "cuda": "12.6",
+    "device": "NVIDIA H100 80GB HBM3 MIG 1g.10gb",
+    "python": "3.11.5",
+    "torch": "2.7.1",
+    "torchvision": "0.22.1"
+  },
+  "E02": {
+    "cuda": "12.6",
+    "device": "NVIDIA H100 80GB HBM3 MIG 1g.10gb",
+    "python": "3.11.5",
+    "torch": "2.7.1",
+    "torchvision": "0.22.1"
+  },
+  "E03": {
+    "cuda": "12.6",
+    "device": "NVIDIA H100 80GB HBM3 MIG 1g.10gb",
+    "python": "3.11.5",
+    "torch": "2.7.1",
+    "torchvision": "0.22.1"
+  },
+  "E04": {
+    "cuda": "12.6",
+    "device": "NVIDIA H100 80GB HBM3 MIG 1g.10gb",
+    "python": "3.11.5",
+    "torch": "2.7.1",
+    "torchvision": "0.22.1"
+  },
+  "E05": {
+    "cuda": "12.6",
+    "device": "NVIDIA H100 80GB HBM3 MIG 1g.10gb",
+    "python": "3.11.5",
+    "torch": "2.7.1",
+    "torchvision": "0.22.1"
+  },
+  "E06": {
+    "cuda": "12.6",
+    "device": "NVIDIA H100 80GB HBM3 MIG 1g.10gb",
+    "python": "3.11.5",
+    "torch": "2.7.1",
+    "torchvision": "0.22.1"
+  },
+  "E07": {
+    "cuda": "12.6",
+    "device": "NVIDIA H100 80GB HBM3 MIG 1g.10gb",
+    "python": "3.11.5",
+    "torch": "2.7.1",
+    "torchvision": "0.22.1"
+  },
+  "E08": {
+    "cuda": "12.6",
+    "device": "NVIDIA H100 80GB HBM3 MIG 1g.10gb",
+    "python": "3.11.5",
+    "torch": "2.7.1",
+    "torchvision": "0.22.1"
+  },
+  "E09": {
+    "cuda": "12.6",
+    "device": "NVIDIA H100 80GB HBM3 MIG 1g.10gb",
+    "python": "3.11.5",
+    "torch": "2.7.1",
+    "torchvision": "0.22.1"
+  },
+  "E10": {
+    "cuda": "12.6",
+    "device": "NVIDIA H100 80GB HBM3 MIG 1g.10gb",
+    "python": "3.11.5",
+    "torch": "2.7.1",
+    "torchvision": "0.22.1"
+  },
+  "E11": {
+    "cuda": "12.6",
+    "device": "NVIDIA H100 80GB HBM3 MIG 2g.20gb",
+    "foundation_packages": {
+      "huggingface-hub": "0.26.2",
+      "safetensors": "0.4.5",
+      "timm": "0.9.16",
+      "tokenizers": "0.20.3",
+      "transformers": "4.46.3"
+    },
+    "python": "3.11.5",
+    "torch": "2.7.1",
+    "torchvision": "0.22.1"
+  },
+  "E12": {
+    "cuda": "12.6",
+    "device": "NVIDIA H100 80GB HBM3 MIG 2g.20gb",
+    "foundation_packages": {
+      "huggingface-hub": "0.26.2",
+      "safetensors": "0.4.5",
+      "timm": "0.9.16",
+      "tokenizers": "0.20.3",
+      "transformers": "4.46.3"
+    },
+    "python": "3.11.5",
+    "torch": "2.7.1",
+    "torchvision": "0.22.1"
+  },
+  "E13": {
+    "cuda": "12.6",
+    "device": "NVIDIA H100 80GB HBM3 MIG 2g.20gb",
+    "foundation_packages": {
+      "huggingface-hub": "0.26.2",
+      "safetensors": "0.4.5",
+      "timm": "0.9.16",
+      "tokenizers": "0.20.3",
+      "transformers": "4.46.3"
+    },
+    "python": "3.11.5",
+    "torch": "2.7.1",
+    "torchvision": "0.22.1"
+  },
+  "E14-GP": {
+    "cuda": "12.6",
+    "device": "NVIDIA H100 80GB HBM3 MIG 3g.40gb",
+    "foundation_packages": {
+      "huggingface-hub": "0.26.2",
+      "safetensors": "0.4.5",
+      "timm": "0.9.16",
+      "tokenizers": "0.20.3",
+      "transformers": "4.46.3"
+    },
+    "python": "3.11.5",
+    "torch": "2.7.1",
+    "torchvision": "0.22.1"
+  },
+  "E14-GM": {
+    "cuda": "12.6",
+    "device": "NVIDIA H100 80GB HBM3 MIG 3g.40gb",
+    "foundation_packages": {
+      "huggingface-hub": "0.26.2",
+      "safetensors": "0.4.5",
+      "timm": "0.9.16",
+      "tokenizers": "0.20.3",
+      "transformers": "4.46.3"
+    },
+    "python": "3.11.5",
+    "torch": "2.7.1",
+    "torchvision": "0.22.1"
+  },
+  "E14-PM": {
+    "cuda": "12.6",
+    "device": "NVIDIA H100 80GB HBM3 MIG 3g.40gb",
+    "foundation_packages": {
+      "huggingface-hub": "0.26.2",
+      "safetensors": "0.4.5",
+      "timm": "0.9.16",
+      "tokenizers": "0.20.3",
+      "transformers": "4.46.3"
+    },
+    "python": "3.11.5",
+    "torch": "2.7.1",
+    "torchvision": "0.22.1"
+  },
+  "E14-GPM": {
+    "cuda": "12.6",
+    "device": "NVIDIA H100 80GB HBM3 MIG 3g.40gb",
+    "foundation_packages": {
+      "huggingface-hub": "0.26.2",
+      "safetensors": "0.4.5",
+      "timm": "0.9.16",
+      "tokenizers": "0.20.3",
+      "transformers": "4.46.3"
+    },
+    "python": "3.11.5",
+    "torch": "2.7.1",
+    "torchvision": "0.22.1"
+  }
+}

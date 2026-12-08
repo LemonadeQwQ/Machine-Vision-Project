@@ -1,5 +1,11 @@
 # ResNet 九类训练协议
 
+完整公开复现步骤见 [报告复现指南](reproducibility.md)，包括原始数据清单生成、
+MONET 固定资产准备、停止轮次快照和探索性评估入口。
+[模型 Release](https://github.com/LemonadeQwQ/Machine-Vision-Project/releases/tag/gpm-epoch35-20261122)
+提供 epoch-35 权重和原始 GPM 训练源码；文件身份见
+[selected_model.json](../reports/experiments/20261122_e14_gpm_final/selected_model.json)。
+
 ## 2026-11-22 E14-GPM 第 35 轮最终模型
 
 最终模型来自官方预训练独立初始化的一条 46 轮 refit 轨迹，训练池为 24,247 条目，seed 42、batch 32、4 workers、224 像素，沿用已冻结的增强、加权 CE、AdamW、BF16、TF32 和 channels_last 配置。训练中保存 1、5、10、15、20、25、30、35、46 轮独立快照。

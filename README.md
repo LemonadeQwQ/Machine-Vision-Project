@@ -8,6 +8,12 @@ clinical photographs, and patient metadata from MILK10k. Additional ISIC 2019
 dermoscopic images are used for training in selected experiments. We compare
 18 configurations on the same five group-aware folds.
 
+All 90 CV folds, refits, stopping-epoch comparisons, holdout evaluation and final
+model recovery are complete. The final E14-GPM epoch-35 delivery achieves
+**58.68% Macro F1 and 75.12% accuracy** with the exploratory selection described
+below. [Report reproduction guide](docs/reproducibility.md) ·
+[Model and frozen source release](https://github.com/LemonadeQwQ/Machine-Vision-Project/releases/tag/gpm-epoch35-20261122)
+
 ## E14-GPM architecture
 
 ![E14-GPM routes dermoscopy through PanDerm and MONET and an optional clinical photograph through ResNet-50. A gate scales the image features before the classifier combines them with concept features, metadata, and availability masks.](docs/figures/e14-gpm-architecture.svg)
@@ -42,7 +48,12 @@ E14-GPM had the highest mean. Its lead over E12 was 0.57 percentage points
 using unrounded scores, and it scored higher than E12 in two of the five folds.
 [E00–E10 results](reports/experiments/20261031_e10/SUMMARY.md) ·
 [E11–E14 results](reports/experiments/20261115_e11_e14_summary/SUMMARY.md) ·
-[Component comparison plot](reports/experiments/20261115_e11_e14_summary/comparison_macro_f1.png)
+[Component comparison plot](reports/experiments/20261115_e11_e14_summary/comparison_macro_f1.png) ·
+[All 18 configurations / 90 folds and reproduction inputs](reports/reproducibility/README.md)
+
+Sample SD is not a confidence interval. Validation folds selected epochs, so these
+are development-selection estimates. The public OOF table supports recomputing
+every fold score and pooled score; pooled OOF is not the average of fold scores.
 
 ### Fixed MILK10k holdout
 
@@ -60,6 +71,10 @@ and subject to selection bias. [Selection record](docs/model_selection.md) ·
 [Stopping-epoch results](reports/experiments/20261122_e14_gpm_final/SUMMARY.md) ·
 [Epoch-35 per-class metrics](reports/experiments/20261122_e14_gpm_final/epoch-35/per_class_metrics.csv) ·
 [Epoch-35 confusion matrix](reports/experiments/20261122_e14_gpm_final/epoch-35/confusion_matrix.csv)
+
+The epoch-35 difference against epoch 46 is +4.93 pp Macro F1, with a paired 95%
+bootstrap interval of [-0.70, 10.70] pp. It includes zero and does not remove the
+bias from selecting an epoch on the holdout.
 
 ## Data and protocol
 
@@ -79,6 +94,25 @@ and class weights are fitted on each training split.
 The class order is `AKIEC, BCC, BKL, DF, INF, MEL, NV, SCCKA, VASC`.
 [Data protocol and label mapping](docs/data_protocol.md) ·
 [Cross-validation protocol](docs/cross_validation.md)
+
+## Reproduce the report results
+
+The December 7, 2026 delivery publishes 90 fold records, 3,733 recorded training
+and validation epochs, compact OOF labels/classes for 3,968 development cases,
+and the original nine probability files for the 1,037-case stopping-epoch
+comparison. Timing, parameter, environment and source-identity records accompany
+them. Recompute the numerical results from the repository root:
+
+```bash
+python -B tools/reproduce_report.py
+python -B scripts/paired_stopping_comparison.py
+```
+
+The first command uses the Python standard library; the second requires NumPy.
+Both read saved records, print to stdout, and require no model execution or images.
+The [reproduction guide](docs/reproducibility.md) also gives vector-figure commands,
+original-data preparation steps and a mapping from report conclusions to evidence.
+Inference latency was not measured.
 
 ## Run the offline checks
 
@@ -143,15 +177,26 @@ See the [evaluation guide](docs/evaluation.md) for the CSV schema and the
 
 ## Training and checkpoint recovery
 
-The public repository provides source, configuration files, tests, and aggregate
-results. Training and exact holdout reproduction require the original dataset
-images, case-level manifests, and matching pretrained assets. Restoring the
-delivered epoch-35 checkpoint also requires its weights and the pinned MONET
-assets from project storage. Follow the [epoch-35 recovery instructions](docs/training.md).
-The generic `src/infer.py` holdout entry point checks for a completed refit
-(`refit_complete=true`). Epoch 35 was saved before the end of its refit
-trajectory. Reproducing its reported holdout scores requires the frozen source
-and archived evaluation entry point described in the report's reproducibility appendix.
+The [model release](https://github.com/LemonadeQwQ/Machine-Vision-Project/releases/tag/gpm-epoch35-20261122)
+provides the original epoch-35 checkpoint and frozen GPM training source snapshot.
+Its [identity record](reports/experiments/20261122_e14_gpm_final/selected_model.json)
+includes SHA256 checksums and the measured holdout result. Training and image
+inference additionally require official dataset images, reconstructed full
+manifests, and matching pretrained assets. The [reproduction guide](docs/reproducibility.md)
+provides data-inventory and pinned MONET acquisition helpers, a refit snapshot
+wrapper, and the explicit exploratory checkpoint-evaluation command.
+
+The checkpoint's `epoch=35`, `best_epoch=35`, `refit_complete=false` and
+46-epoch trajectory configuration are preserved. These describe its authentic
+stopping point and do not mean the project is unfinished. The formal `src/infer.py`
+entry retains its completed-refit requirement; use
+[`scripts/evaluate_exploratory_checkpoint.py`](scripts/evaluate_exploratory_checkpoint.py)
+for the released snapshot. The checkpoint retains historical training-path strings
+as provenance; the replay command accepts your local paths.
+
+Images, full input metadata, cluster credentials and raw job logs are not part of
+the evidence package. The selected minimal OOF records and holdout probabilities
+are listed in the reproduction guide.
 
 | Task | Entry point |
 | --- | --- |
@@ -159,6 +204,9 @@ and archived evaluation entry point described in the report's reproducibility ap
 | Train folds and run fixed-length refits | [`src/experiment.py`](src/experiment.py) · [`src/refit.py`](src/refit.py) |
 | Evaluate saved nine-class probabilities | [`src/evaluate.py`](src/evaluate.py) · [Evaluation guide](docs/evaluation.md) |
 | Inspect public aggregate exports | [Results format](docs/results_format.md) · [Experiments](reports/experiments/) |
+| Recompute report tables and bootstrap intervals | [`tools/reproduce_report.py`](tools/reproduce_report.py) · [`scripts/paired_stopping_comparison.py`](scripts/paired_stopping_comparison.py) |
+| Regenerate vector result figures | [`tools/plot_report_figures.py`](tools/plot_report_figures.py) |
+| Recover and evaluate epoch 35 | [Reproduction guide](docs/reproducibility.md) · [Model release](https://github.com/LemonadeQwQ/Machine-Vision-Project/releases/tag/gpm-epoch35-20261122) |
 
 ## Contributors
 

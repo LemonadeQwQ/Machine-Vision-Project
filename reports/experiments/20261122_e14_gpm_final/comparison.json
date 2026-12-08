@@ -1,0 +1,431 @@
+{
+  "role": "exploratory",
+  "epochs": [
+    1,
+    5,
+    10,
+    15,
+    20,
+    25,
+    30,
+    35,
+    46
+  ],
+  "holdout_sha256": "9e20b0d7a8ec2880952fceb8aeb9663edf7a882a4aaef92c440de787d8d5236c",
+  "n_cases": 1037,
+  "class_order": [
+    "AKIEC",
+    "BCC",
+    "BKL",
+    "DF",
+    "INF",
+    "MEL",
+    "NV",
+    "SCCKA",
+    "VASC"
+  ],
+  "epoch46_matches_original": true,
+  "epoch15_matches_previous": true,
+  "cv_history_sha256": [
+    "78935908a031b03614d0bcd14653a21ff318338169035d246048ff362d04ce42",
+    "7741a5b972e48e04e620b4fbb4c6252971a7eabef61c6cb4a61634ccf62e4782",
+    "574bd636ea27a5dccaaf9d4df39db76a0e59991b2b638c3ce5b127c9f58a5227",
+    "2017ddbd1c5a0a7e81a6ca927bffe6d86d2ca60639222b1770f62f82734c37b5",
+    "6eb8ec67f30cc4e0ddad8af4bfb7188ab8b72c3414fba3ed4bbdc37592e2eb2d"
+  ],
+  "cv_mean_definition": "unweighted mean of recorded folds only; see cv_folds and cv_by_fold",
+  "results": {
+    "1": {
+      "epoch": 1,
+      "origin": "new inference from the accepted stopping-epoch checkpoint",
+      "prediction_sha256": "52e51ab1bf643be96f03b146798c5142d2193dea129c90c4b04e3ed3dd98be23",
+      "model_state_sha256": "d29f56f7f98a2a50b9a30758d34513da2ee455e7396498bc5cfb617ff6567a2d",
+      "metrics": {
+        "status": "passed",
+        "n_cases": 1037,
+        "correct": 570,
+        "class_support": {
+          "AKIEC": 61,
+          "BCC": 504,
+          "BKL": 109,
+          "DF": 10,
+          "INF": 10,
+          "MEL": 90,
+          "NV": 149,
+          "SCCKA": 95,
+          "VASC": 9
+        },
+        "accuracy": 0.549662487945998,
+        "macro_f1": 0.4096583664634006,
+        "macro_recall": 0.48158926888425924,
+        "macro_precision": 0.4274858391372772
+      },
+      "training_loss": 1.6616557237029055,
+      "cv_by_fold": {
+        "0": 0.42025977326134195,
+        "1": 0.38953176846315885,
+        "2": 0.49549438414021274,
+        "3": 0.4300358025857969,
+        "4": 0.46218653958590256
+      },
+      "cv_folds": 5,
+      "cv_mean_macro_f1": 0.43950165360728255
+    },
+    "5": {
+      "epoch": 5,
+      "origin": "new inference from the accepted stopping-epoch checkpoint",
+      "prediction_sha256": "4850bc4961040a46113173d2271965ef4f65cf7ac962064ca6cf0e0528c6a505",
+      "model_state_sha256": "0a390c6911b6f1629e7146c7250b9fc2354dafb79b65be5d485be76e47d1b1c1",
+      "metrics": {
+        "status": "passed",
+        "n_cases": 1037,
+        "correct": 719,
+        "class_support": {
+          "AKIEC": 61,
+          "BCC": 504,
+          "BKL": 109,
+          "DF": 10,
+          "INF": 10,
+          "MEL": 90,
+          "NV": 149,
+          "SCCKA": 95,
+          "VASC": 9
+        },
+        "accuracy": 0.6933461909353905,
+        "macro_f1": 0.5517119675298755,
+        "macro_recall": 0.5756734335314995,
+        "macro_precision": 0.5816271765868347
+      },
+      "training_loss": 0.6716748202448605,
+      "cv_by_fold": {
+        "0": 0.5643061786647101,
+        "1": 0.5125460378276735,
+        "2": 0.5500110236845248,
+        "3": 0.594327810318346,
+        "4": 0.5252739539952409
+      },
+      "cv_folds": 5,
+      "cv_mean_macro_f1": 0.5492930008980991
+    },
+    "10": {
+      "epoch": 10,
+      "origin": "new inference from the accepted stopping-epoch checkpoint",
+      "prediction_sha256": "b1bb1e7d9dea83935848f93a5e9a3373320232266a366aaa766f81ea1440abc9",
+      "model_state_sha256": "5d5f0cfe79fdab537f34998609e38114c66c13a78014ded84795af6f4c325f62",
+      "metrics": {
+        "status": "passed",
+        "n_cases": 1037,
+        "correct": 745,
+        "class_support": {
+          "AKIEC": 61,
+          "BCC": 504,
+          "BKL": 109,
+          "DF": 10,
+          "INF": 10,
+          "MEL": 90,
+          "NV": 149,
+          "SCCKA": 95,
+          "VASC": 9
+        },
+        "accuracy": 0.7184185149469624,
+        "macro_f1": 0.5660959830157091,
+        "macro_recall": 0.5460912934066167,
+        "macro_precision": 0.6155963191580119
+      },
+      "training_loss": 0.3572577601938554,
+      "cv_by_fold": {
+        "0": 0.5449416402888401,
+        "1": 0.5534137054438067,
+        "2": 0.5536497399654975,
+        "3": 0.5690934140204909,
+        "4": 0.5376697758736407
+      },
+      "cv_folds": 5,
+      "cv_mean_macro_f1": 0.5517536551184551
+    },
+    "15": {
+      "epoch": 15,
+      "origin": "reused verified predictions for identical epoch-15 tensor state",
+      "prediction_sha256": "1f8c39a6f810af6fc39640fa87b44299c68b43c7c0a0e7f7eb9042b8eecaffb4",
+      "model_state_sha256": "356d8a79fa0a055d31a9b0d8f05354e71bd418ef5d8b09027f3f99b722173d2f",
+      "metrics": {
+        "status": "passed",
+        "n_cases": 1037,
+        "correct": 741,
+        "class_support": {
+          "AKIEC": 61,
+          "BCC": 504,
+          "BKL": 109,
+          "DF": 10,
+          "INF": 10,
+          "MEL": 90,
+          "NV": 149,
+          "SCCKA": 95,
+          "VASC": 9
+        },
+        "accuracy": 0.7145612343297975,
+        "macro_f1": 0.568308733460574,
+        "macro_recall": 0.5333252789030222,
+        "macro_precision": 0.6435232615056686
+      },
+      "training_loss": 0.22835291858136927,
+      "cv_by_fold": {
+        "0": 0.5622833949759383,
+        "1": 0.5471159387908927,
+        "2": 0.5675309157556442,
+        "3": 0.6081593725204787,
+        "4": 0.598244172712395
+      },
+      "cv_folds": 5,
+      "cv_mean_macro_f1": 0.5766667589510698
+    },
+    "20": {
+      "epoch": 20,
+      "origin": "new inference from the accepted stopping-epoch checkpoint",
+      "prediction_sha256": "1d8d1b29e7ba836f17f5adee7893b33dcbd0bc9a669502e74c62d7da8c7706fc",
+      "model_state_sha256": "f1bacae48bf799ec924d593b417d5918f224680a682ba3d275f70a7cf8c236e6",
+      "metrics": {
+        "status": "passed",
+        "n_cases": 1037,
+        "correct": 720,
+        "class_support": {
+          "AKIEC": 61,
+          "BCC": 504,
+          "BKL": 109,
+          "DF": 10,
+          "INF": 10,
+          "MEL": 90,
+          "NV": 149,
+          "SCCKA": 95,
+          "VASC": 9
+        },
+        "accuracy": 0.6943105110896818,
+        "macro_f1": 0.5378348123740975,
+        "macro_recall": 0.5325615436091145,
+        "macro_precision": 0.5765307575782075
+      },
+      "training_loss": 0.14392228769212512,
+      "cv_by_fold": {
+        "0": 0.5222244739601304,
+        "1": 0.5508127614596975,
+        "2": 0.5508964106026102,
+        "3": 0.5964722957584282,
+        "4": 0.5732875070900686
+      },
+      "cv_folds": 5,
+      "cv_mean_macro_f1": 0.558738689774187
+    },
+    "25": {
+      "epoch": 25,
+      "origin": "new inference from the accepted stopping-epoch checkpoint",
+      "prediction_sha256": "1a55737611dcf64b2ca8b7f6ca0e665786870a97028001cdd8deca5c1e3640f5",
+      "model_state_sha256": "9ef4b05731810e00ba630e9c87d8535388d10b2293b19adb8088559430d000e6",
+      "metrics": {
+        "status": "passed",
+        "n_cases": 1037,
+        "correct": 752,
+        "class_support": {
+          "AKIEC": 61,
+          "BCC": 504,
+          "BKL": 109,
+          "DF": 10,
+          "INF": 10,
+          "MEL": 90,
+          "NV": 149,
+          "SCCKA": 95,
+          "VASC": 9
+        },
+        "accuracy": 0.7251687560270009,
+        "macro_f1": 0.5305941172607375,
+        "macro_recall": 0.49662609199764735,
+        "macro_precision": 0.6359447810943011
+      },
+      "training_loss": 0.10209169335641054,
+      "cv_by_fold": {
+        "0": 0.5383633766721849,
+        "1": 0.5303093328602251,
+        "2": 0.5527869733863447,
+        "3": 0.6005312876113379,
+        "4": 0.5747180487699635
+      },
+      "cv_folds": 5,
+      "cv_mean_macro_f1": 0.5593418038600112
+    },
+    "30": {
+      "epoch": 30,
+      "origin": "new inference from the accepted stopping-epoch checkpoint",
+      "prediction_sha256": "0e5e662cb4e6ac028b457e2b901ecf1a070866758c0cd3f753f606ad90b6dfda",
+      "model_state_sha256": "e226c44b7e3f990246fce10c3764b4dbbf77f752747390b8da01e85023a80ef2",
+      "metrics": {
+        "status": "passed",
+        "n_cases": 1037,
+        "correct": 741,
+        "class_support": {
+          "AKIEC": 61,
+          "BCC": 504,
+          "BKL": 109,
+          "DF": 10,
+          "INF": 10,
+          "MEL": 90,
+          "NV": 149,
+          "SCCKA": 95,
+          "VASC": 9
+        },
+        "accuracy": 0.7145612343297975,
+        "macro_f1": 0.5493978589371353,
+        "macro_recall": 0.5421115264639628,
+        "macro_precision": 0.5989916193790106
+      },
+      "training_loss": 0.07838286211841616,
+      "cv_by_fold": {
+        "0": 0.5252461620254378,
+        "1": 0.553657365318764,
+        "2": 0.5248231169462922,
+        "3": 0.5824587542822518,
+        "4": 0.5776555896644174
+      },
+      "cv_folds": 5,
+      "cv_mean_macro_f1": 0.5527681976474327
+    },
+    "35": {
+      "epoch": 35,
+      "origin": "new inference from the accepted stopping-epoch checkpoint",
+      "prediction_sha256": "a9bb38c0a9f2369084807d2193c84cd624f9a734659ccdcb9cb0e62465e4683f",
+      "model_state_sha256": "623b47691bf0cd5f53f0360490d509209198bf584011b8a4604a36f358d636d5",
+      "metrics": {
+        "status": "passed",
+        "n_cases": 1037,
+        "correct": 779,
+        "class_support": {
+          "AKIEC": 61,
+          "BCC": 504,
+          "BKL": 109,
+          "DF": 10,
+          "INF": 10,
+          "MEL": 90,
+          "NV": 149,
+          "SCCKA": 95,
+          "VASC": 9
+        },
+        "accuracy": 0.7512054001928641,
+        "macro_f1": 0.5867966205657412,
+        "macro_recall": 0.6059499711773181,
+        "macro_precision": 0.6357407379024185
+      },
+      "training_loss": 0.0697854104051116,
+      "cv_by_fold": {
+        "0": 0.5591105470725277,
+        "1": null,
+        "2": 0.5697048042972257,
+        "3": 0.616394580000485,
+        "4": 0.6224638306692483
+      },
+      "cv_folds": 4,
+      "cv_mean_macro_f1": 0.5919184405098716
+    },
+    "46": {
+      "epoch": 46,
+      "origin": "reused verified predictions for identical epoch-46 tensor state",
+      "prediction_sha256": "bd510777dade4412c3af683ea1c05a46b55e99552ee7664efdf98e9cf9d681a1",
+      "model_state_sha256": "a920bc2ba629a3331cc9c89a33af67ece4a91aeb2d4a5343f5d925917c483326",
+      "metrics": {
+        "status": "passed",
+        "n_cases": 1037,
+        "correct": 712,
+        "class_support": {
+          "AKIEC": 61,
+          "BCC": 504,
+          "BKL": 109,
+          "DF": 10,
+          "INF": 10,
+          "MEL": 90,
+          "NV": 149,
+          "SCCKA": 95,
+          "VASC": 9
+        },
+        "accuracy": 0.686595949855352,
+        "macro_f1": 0.5375269735874068,
+        "macro_recall": 0.5278011139046207,
+        "macro_precision": 0.58481378508586
+      },
+      "training_loss": 0.03135773384837107,
+      "cv_by_fold": {
+        "0": null,
+        "1": null,
+        "2": 0.5908962423088164,
+        "3": 0.65664846545036,
+        "4": 0.5940455283696467
+      },
+      "cv_folds": 3,
+      "cv_mean_macro_f1": 0.613863412042941
+    }
+  },
+  "paired": {
+    "method": "ordinary percentile bootstrap of cases with replacement; same index draw for all nine models",
+    "replicates": 10000,
+    "seed": 42,
+    "bit_generator": "PCG64",
+    "baseline_epoch": 46,
+    "units": "percentage points of nine-class Macro F1",
+    "zero_division": 0,
+    "differences": {
+      "1": {
+        "delta_pp": -12.786860712400616,
+        "ci95_pp": [
+          -20.07112518090675,
+          -4.759112197553688
+        ]
+      },
+      "5": {
+        "delta_pp": 1.418499394246886,
+        "ci95_pp": [
+          -3.502467837595381,
+          7.211443927803597
+        ]
+      },
+      "10": {
+        "delta_pp": 2.8569009428302317,
+        "ci95_pp": [
+          -3.360275291177141,
+          9.75222928935591
+        ]
+      },
+      "15": {
+        "delta_pp": 3.0781759873167225,
+        "ci95_pp": [
+          -3.0423096764206825,
+          9.653694662822248
+        ]
+      },
+      "20": {
+        "delta_pp": 0.03078387866907173,
+        "ci95_pp": [
+          -5.683118480687192,
+          6.133456299308456
+        ]
+      },
+      "25": {
+        "delta_pp": -0.693285632666929,
+        "ci95_pp": [
+          -6.115241547043548,
+          4.743331051621059
+        ]
+      },
+      "30": {
+        "delta_pp": 1.1870885349728577,
+        "ci95_pp": [
+          -3.4995985355228125,
+          6.101759916555033
+        ]
+      },
+      "35": {
+        "delta_pp": 4.926964697833447,
+        "ci95_pp": [
+          -0.7037913459543149,
+          10.704720858723961
+        ]
+      }
+    }
+  },
+  "historical_formal_macro_f1_percent": 53.75
+}

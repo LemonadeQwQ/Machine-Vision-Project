@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "model_name": "E14-GPM pooled OOF",
+  "unit": "lesion",
+  "n_lesions": 3968,
+  "class_order": [
+    "AKIEC",
+    "BCC",
+    "BKL",
+    "DF",
+    "INF",
+    "MEL",
+    "NV",
+    "SCCKA",
+    "VASC"
+  ],
+  "primary_metric": "macro_f1",
+  "metric_scale": "0 to 1",
+  "accuracy": 0.7303427419354839,
+  "macro_f1": 0.6086072684843925,
+  "macro_precision": 0.6223188085520092,
+  "macro_recall": 0.6001753117792695,
+  "metric_policy": {
+    "macro_average_classes": "all 9, including classes absent from labels",
+    "zero_division": 0,
+    "prediction": "argmax probability",
+    "tie_break": "first class in class_order",
+    "probability_sum_atol": 1e-05,
+    "normalized_confusion_matrix": "rows divided by true-class support; absent rows stored as 0"
+  },
+  "tied_prediction_rows": 4,
+  "classes_without_true_examples": [],
+  "warnings": [],
+  "sources": {
+    "predicted_classes": "reports/reproducibility/oof_predictions.csv",
+    "source_prediction_sha256": "74d254e91fe7fbc386ef461120ce195b762cd3f818b95c4abc622d4cb15d1a69"
+  },
+  "environment": {
+    "python": "3.13.17",
+    "numpy": "2.4.3",
+    "scikit-learn": "1.8.0",
+    "matplotlib": "3.10.8"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "configuration_id": "E14-GPM",
+  "epoch": 35,
+  "best_epoch": 35,
+  "refit_complete": false,
+  "trajectory_max_epochs": 46,
+  "phase": "development_refit",
+  "selection": "Exploratory comparison on the historically used fixed holdout; epoch 46 remains the prespecified formal reference.",
+  "holdout": {
+    "status": "passed",
+    "n_cases": 1037,
+    "correct": 779,
+    "class_support": {
+      "AKIEC": 61,
+      "BCC": 504,
+      "BKL": 109,
+      "DF": 10,
+      "INF": 10,
+      "MEL": 90,
+      "NV": 149,
+      "SCCKA": 95,
+      "VASC": 9
+    },
+    "accuracy": 0.7512054001928641,
+    "macro_f1": 0.5867966205657412,
+    "macro_recall": 0.6059499711773181,
+    "macro_precision": 0.6357407379024185
+  },
+  "checkpoint": {
+    "url": "https://github.com/LemonadeQwQ/Machine-Vision-Project/releases/download/gpm-epoch35-20261122/epoch-35.pt",
+    "bytes": 693246855,
+    "sha256": "a50fff5e172a439bed57e608ee3bc646f08da1e53234f4196da056692e259a93",
+    "model_state_sha256": "623b47691bf0cd5f53f0360490d509209198bf584011b8a4604a36f358d636d5"
+  },
+  "monet_assets": "configs/assets/monet.json",
+  "training_source": "reports/reproducibility/gpm_training_source.json",
+  "evaluation_entrypoint": "scripts/evaluate_exploratory_checkpoint.py",
+  "prediction_csv": "reports/experiments/20261122_e14_gpm_final/epoch-35/predictions.csv",
+  "prediction_sha256": "a9bb38c0a9f2369084807d2193c84cd624f9a734659ccdcb9cb0e62465e4683f"
+}
