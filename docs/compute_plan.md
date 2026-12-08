@@ -1,63 +1,56 @@
-# 正式实验的计算资源与完成记录
+# Compute resources and completion records for the formal experiments
 
-E00～E10 的 55 折 CV、E10／E07 的 refit 与固定 holdout 已完成。正式设置为 H100 MIG
-1g.10gb、4 CPU、24G 主机内存、batch 32、workers 4、BF16、channels_last、TF32，
-cuDNN `benchmark=False, deterministic=True`；CV 最多两折并发。使用的是 GPU 分片，
-不表示使用完整 H100，也不宣称此资源组合在所有条件下最优。
+The 55 CV folds for E00–E10, the E10/E07 refits, and their fixed-holdout evaluations are complete. The formal setup used H100 MIG 1g.10gb, 4 CPUs, 24G host memory, batch size 32, 4 workers, BF16, channels_last, TF32, and cuDNN `benchmark=False, deterministic=True`, with at most two CV folds running concurrently. These resources are GPU slices, not full H100 GPUs; this setup is not claimed to be optimal under all conditions.
 
-| 阶段 | 完成范围 | 已记录的时间／资源 |
+| Stage | Completed scope | Recorded time / resources |
 |---|---|---|
-| 核心 E00～E02 | 15 折及三组汇总 | 29 日约 51 分 44 秒墙钟范围；单折 2 小时时限 |
-| 扩展 E03～E09 | 35 折，七组汇总与审计 | 30 日 00:07:00～07:37:05；单折 4 小时时限 |
-| E10 | 5 折，10 个 checkpoint／5 次验证折重推理 | 31 日验收完成；仍最多两折并发 |
-| E10 refit | 固定 13 轮，24,247 条训练记录 | 16 分 29 秒；2 小时时限 |
-| E07 refit | 固定 14 轮，24,247 条训练记录 | 17 分 35 秒；2 小时时限 |
-| 双模型 holdout | 各推理同一 1,037 例一次 | 同一 GPU 作业依次执行，总用时 52 秒 |
+| Core E00–E02 | 15 folds and three summaries | October 29: approximately 51 min 44 s of wall-clock time; 2-hour limit per fold |
+| Expansion E03–E09 | 35 folds, seven summaries and audits | October 30, 00:07:00–07:37:05; 4-hour limit per fold |
+| E10 | 5 folds, 10 checkpoints, and 5 full validation-fold inference replays | Accepted on October 31; still at most two concurrent folds |
+| E10 refit | Fixed 13 epochs, 24,247 training records | 16 min 29 s; 2-hour limit |
+| E07 refit | Fixed 14 epochs, 24,247 training records | 17 min 35 s; 2-hour limit |
+| Two-model holdout | One inference pass per model on the same 1,037 cases | Sequential execution in one GPU job; 52 s total |
 
-日期／时间为 America/New_York。墙钟范围和作业耗时包含数据暂存、checkpoint／产物写入
-等开销，不等于纯 GPU 计算时间。扩展沿用核心冻结设置，未重新做 10／20 GB 对比。
-正式结果见 [CV](../reports/experiments/20261031_e10/SUMMARY.md)、
-[refit](../reports/refit/20261031_e10_e07_v1/README.md)、
-[holdout](../reports/holdout/20261031_holdout_e10_e07_v1/SUMMARY.md)。
+Dates and times use America/New_York. Wall-clock intervals and job durations include data staging, checkpoint saving, and other output writes; they are not pure GPU compute time. The expansion retained the frozen core settings without repeating the 10/20 GB comparison. Formal results: [CV](../reports/experiments/20261031_e10/SUMMARY.md), [refit](../reports/refit/20261031_e10_e07_v1/README.md), and [holdout](../reports/holdout/20261031_holdout_e10_e07_v1/SUMMARY.md).
 
-## 29 日核心计算记录（历史）
+## October 29 core compute record (historical)
 
-核心 15 折已于 29 日完成，资源按训练前实测冻结。第一折 12:31:28 启动，最后训练 13:22:38 结束，三组汇总 13:23:12 完成（America/New_York），共 51 分 44 秒；累计训练分片时间 1 小时 29 分 35 秒。以下保留训练前性能测量与预算，测速不计入 CV 成绩。
+All 15 core folds completed on October 29 using resources fixed from measurements before training. The first fold started at 12:31:28, the last training run ended at 13:22:38, and the three summaries finished at 13:23:12 (America/New_York): 51 min 44 s overall and 1 h 29 min 35 s of cumulative training-slice time. The measurements and budget below are retained as historical records; throughput measurements are not CV scores.
 
-### 实测与选择
+### Measurements and resource selection
 
-H100 MIG 1g.10gb 上通过五组真实 smoke，包括停止／恢复、严格预测读回及每组完整 795 例折验证推理；随后测核心三组各两个完整 epoch。另在 H100 MIG 2g.20gb 上用相同设置做资源对比，两次检查均成功完成。
+Five real-data smoke configurations passed on H100 MIG 1g.10gb, including stop/resume, strict prediction reload checks, and inference over all 795 validation cases for each configuration. The three core configurations were then measured for two full epochs each. An H100 MIG 2g.20gb comparison used the same settings; both checks completed successfully.
 
-测量使用 fold 0：训练 3,173 例、验证 795 例；batch 32、4 个 worker、4 个 CPU 线程、BF16、TF32、channels_last。表中为第二轮训练加验证耗时，第一轮包含初始化影响。耗时不包括 checkpoint、绘图和最终产物写入，也不包括排队及启动。
+Measurements used fold 0: 3,173 training cases and 795 validation cases, batch size 32, 4 workers, 4 CPU threads, BF16, TF32, and channels_last. The table reports training-plus-validation time for the second epoch; the first includes initialization effects. Times exclude checkpoints, plots, final output writes, queueing, and startup.
 
-| 实验 | 10 GB：秒／epoch | 20 GB：秒／epoch | 10 GB：训练例／秒 | 10 GB：峰值分配／预留 GiB |
+| Experiment | 10 GB: s/epoch | 20 GB: s/epoch | 10 GB: training cases/s | 10 GB: peak allocated / reserved GiB |
 |---|---:|---:|---:|---:|
-| E00 皮肤镜 | 5.50 | 5.01 | 704 | 0.534 / 0.625 |
-| E01 临床 | 5.29 | 4.86 | 728 | 0.536 / 0.605 |
-| E02 双模态 | 9.22 | 8.15 | 422 | 0.844 / 1.025 |
+| E00 dermoscopy | 5.50 | 5.01 | 704 | 0.534 / 0.625 |
+| E01 clinical | 5.29 | 4.86 | 728 | 0.536 / 0.605 |
+| E02 paired views | 9.22 | 8.15 | 422 | 0.844 / 1.025 |
 
-显存为 PyTorch 统计，不包含全部 CUDA 上下文开销。10 GB 分片实际可见 9.75 GiB，全部 smoke 和完整折测量均未 OOM。20 GB 的第二轮耗时只降低约 8%～12%；本轮采用资源较小且已通过完整验证的 **H100 MIG 1g.10gb**，没有测量或宣称完整 H100 更快。
+Memory figures are PyTorch statistics and do not include all CUDA context overhead. The 10 GB slice exposed 9.75 GiB; no smoke check or full-fold measurement ran out of memory. The 20 GB slice reduced second-epoch time by only about 8%–12%, so this stage used the smaller, fully validated **H100 MIG 1g.10gb**. A full H100 was neither measured nor claimed to be faster.
 
-### 正式资源与冻结规则
+### Formal resources and frozen settings
 
-- 每折请求一个 10 GB H100 MIG、4 CPU、24G 主机内存、2 小时时限；全局最多两折并发。
-- batch 32、workers 4、prefetch 2、CPU threads 4、BF16、TF32、channels_last 保持原配置。
-- `cuDNN benchmark=False, deterministic=True`。初次 E08 smoke 的跨进程概率误差超过原有阈值；调整卷积算法选择后，107 项 CPU 测试、3 项初始化检查及全部五组 GPU smoke 通过。`rtol=1e-4, atol=1e-5` 未放宽。这不等于跨设备或所有 GPU 运算逐位一致。
-- 基础提交 `c8796f8146b17355fa58e6ee03d6892eff9bb547`，实际 src／scripts 指纹 `72fd7a2d357c352eb45ca889dabed4d8cf86057112308693a19399d7bc24d19a`。训练开始时 cuDNN 修改尚未提交，后来随交付保存；本 public 版本通过 B 的 `ccc10bd` 接入该修复。训练指纹标识原始运行快照，不能用后来的 public 提交号或公开版完整源码指纹替代。
-- 清单版本 SHA-256：`0ee819e4fcc825834f2c99b906ac3c3f4effe7211280d544fd85ed72382a141c`。ImageNet V2 权重 SHA-256：`11ad3fa62ca79e40addfd354a8ec4b7c75143b3038b8d2a807fbc68deab379ca`。
+- Each fold requested one 10 GB H100 MIG slice, 4 CPUs, 24G host memory, and a 2-hour time limit; at most two folds ran concurrently.
+- Batch size 32, 4 workers, prefetch 2, 4 CPU threads, BF16, TF32, and channels_last retained their original settings.
+- `cuDNN benchmark=False, deterministic=True`. The initial E08 smoke check exceeded the original cross-process probability tolerance. After convolution algorithm selection was adjusted, 107 CPU tests, 3 initialization checks, and all five GPU smoke configurations passed. The tolerance remained `rtol=1e-4, atol=1e-5`; this does not establish bitwise equality across devices or all GPU operations.
+- Base commit: `c8796f8146b17355fa58e6ee03d6892eff9bb547`; actual src/scripts fingerprint: `72fd7a2d357c352eb45ca889dabed4d8cf86057112308693a19399d7bc24d19a`. The cuDNN change was uncommitted when training began and was preserved in the later delivery. B's `ccc10bd` integrated the fix into the public repository. The training fingerprint identifies the original execution snapshot and cannot be replaced by a later public commit or the complete public-tree fingerprint.
+- Manifest-version SHA-256: `0ee819e4fcc825834f2c99b906ac3c3f4effe7211280d544fd85ed72382a141c`. ImageNet V2 weight SHA-256: `11ad3fa62ca79e40addfd354a8ec4b7c75143b3038b8d2a807fbc68deab379ca`.
 
-权重的权威哈希以 `configs/schema/pretrained_weights.json` 和运行输入记录为准。
+The authoritative weight hashes are in `configs/schema/pretrained_weights.json` and the recorded run inputs.
 
-每折独立 ImageNet 初始化，最多 100 epoch；按折验证 Macro F1 严格提升保存最佳模型，同分保留较早 epoch，连续 15 轮无提升停止。五折均值、样本标准差和 pooled OOF 分别报告。最终 refit 取五折最佳 epoch 中位数；29 日核心队列不含 refit／holdout，后续完成情况见本文顶部。
+Each fold starts independently from ImageNet initialization and runs for at most 100 epochs. A strict improvement in validation Macro F1 saves the best model; ties retain the earlier epoch, and training stops after 15 epochs without improvement. The five-fold mean, sample SD, and pooled OOF score are reported separately. Final refit uses the median of the five best epochs. The October 29 core queue did not include refit or holdout; their later completion is recorded above.
 
-### 队列与时间预算
+### Queue and time budget
 
-本次先以最多两折并发运行 E00，全部成功后再以最多两折并发运行 E01／E02；因此不会叠加为四折并发。CPU 汇总依赖全部训练成功，只接受完整五折正式结果。集群部署和提交脚本由集成人内部维护；公开可复现的 Python 入口见 [训练说明](training.md)。
+E00 ran first with at most two concurrent folds. After all E00 folds succeeded, E01/E02 also ran with at most two concurrent folds; this did not create four-way concurrency. CPU summarization depended on successful completion of all training and accepted only complete formal five-fold results. Cluster deployment and submission scripts are maintained internally by the integrator; public Python entry points are in the [training guide](training.md).
 
-按第二轮测量、每折均跑满 100 epoch，纯训练加验证约需 9～16 分钟／折；15 折总计约 2.8 分片小时。考虑两折并发、E00 优先和保存 checkpoint 等开销，训练前以启动后约 2～4 小时作为宽松预算，排队时间另计；正式首轮耗时用于修正，不能据此保证完成时间。每折 2 小时时限留有额外余量。
+At the measured second-epoch rate, 100 epochs per fold would require about 9–16 min of training plus validation per fold, or approximately 2.8 slice-hours across 15 folds. Allowing for two-fold concurrency, E00 priority, and checkpoint overhead, the pre-training budget was roughly 2–4 hours after startup, excluding queue time. Actual first-epoch duration was to refine that estimate; it was not a completion guarantee. The 2-hour limit per fold provided additional margin.
 
-Slurm 作业独立于 PuTTY。程序每轮保存 `last.pt`，严格改善时保存 `best.pt`；提前停止由程序执行。节点故障或超时不会自动重提，需核对状态后按相同代码／清单／配置恢复最后完整 epoch。失败的前置数组会阻止后续依赖任务，不能把这种等待当作完成。
+Slurm jobs run independently of PuTTY. The program saves `last.pt` every epoch and `best.pt` on strict improvement, and handles early stopping itself. Node failure or timeout does not automatically resubmit a job. After checking its state, resume from the last complete epoch using the same code, manifests, and configuration. Failed prerequisite arrays block dependent tasks; that waiting state is not completion.
 
-原始测量、作业和补丁记录保存在内部项目；公开设置、来源哈希和验收摘要见 [public_summary.json](../reports/experiments/20261029_core/public_summary.json)，正式结果见 [核心摘要](../reports/experiments/20261029_core/SUMMARY.md)。
+Raw measurements, job records, and patches remain in the internal project. Public settings, source hashes, and acceptance results are in [public_summary.json](../reports/experiments/20261029_core/public_summary.json); formal results are in the [core summary](../reports/experiments/20261029_core/SUMMARY.md).
 
-实际结果中 14 折早停，1 折跑满 100 epoch。内部调度脚本默认资源现已与实测的 4 CPU／24G／2 小时对齐；原正式运行通过提交参数使用相同资源。
+In the actual runs, 14 folds stopped early and one reached 100 epochs. Internal scheduler defaults were subsequently aligned with the measured 4 CPUs / 24G / 2-hour allocation; the original formal runs used the same resources through submission arguments.

@@ -30,5 +30,4 @@ the committed completed status is copied from accepted real runs.
 `summarize_cv.py` recomputes from local probabilities and manifests, which are
 not distributed here. Public aggregates cannot substitute for case-level inputs.
 
-A/B/C integration now includes E10's configuration and registration. See
-[contributions](../../docs/contributions.md) for integration validation and human-review status.
+A/B/C integration includes E10's configuration and registration.

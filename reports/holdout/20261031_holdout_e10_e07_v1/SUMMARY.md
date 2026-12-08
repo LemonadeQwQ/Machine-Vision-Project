@@ -1,21 +1,19 @@
-# E10／E07 固定 holdout 最终结果
+# E10/E07 final fixed-holdout results
 
-2026-10-31（America/New_York），两个最终 refit 模型在 H100 MIG 1g.10gb 上完成
-同一固定 MILK holdout 1,037 例的评估，总用时 52 秒。采用固定九类 argmax，
-E10 主模型／E07 对照在评估前已经确定。
+On 2026-10-31 (America/New_York), both final refit models completed evaluation on the same fixed 1,037-case MILK holdout using H100 MIG 1g.10gb, in 52 s total. Predictions use fixed-nine-class argmax. E10's primary role and E07's control role were assigned before evaluation.
 
-| 模型 | refit 轮数 | Macro F1 | Accuracy | 平衡准确率（Macro Recall） | 正确数 |
+| Model | Refit epochs | Macro F1 | Accuracy | Balanced accuracy (Macro Recall) | Correct cases |
 |---|---:|---:|---:|---:|---:|
-| E10（主模型） | 13 | 56.62% | 70.49% | 54.64% | 731/1037 |
-| E07（对照） | 14 | 53.28% | 70.01% | 53.09% | 726/1037 |
+| E10 (primary) | 13 | 56.62% | 70.49% | 54.64% | 731/1037 |
+| E07 (control) | 14 | 53.28% | 70.01% | 53.09% | 726/1037 |
 
-E10 的 Macro F1 比 E07 高 3.33 个百分点，Accuracy 高 0.48 个百分点，多正确 5 例。这是同一 holdout 上的描述性差值，不是统计显著性结论；不据此重新训练、改配置或调换主模型／对照。
+E10 exceeds E07 by 3.33 percentage points in Macro F1 and 0.48 percentage points in Accuracy, with 5 more correct cases. These are descriptive differences on the same holdout, not statistical-significance conclusions. They did not prompt retraining, configuration changes, or swapping primary/control roles.
 
-这些是最终 refit 模型的 holdout 指标，与 refit 训练日志里的约 86% 在线训练 F1 分开报告。原五折 CV 是开发选模估计（E10 均值 57.00%、E07 均值 54.70%）；此次未重跑 CV 或训练。
+These holdout metrics are reported separately from the approximately 86% online training F1 in the refit logs. Original five-fold CV scores are development-selection estimates (E10 mean 57.00%, E07 mean 54.70%). This evaluation did not rerun CV or training.
 
-## 逐类 F1
+## Per-class F1
 
-| 类别 | Holdout 支持数 | E10 F1 | E07 F1 | 差值（百分点） |
+| Class | Holdout support | E10 F1 | E07 F1 | Difference (pp) |
 |---|---:|---:|---:|---:|
 | AKIEC | 61 | 27.12% | 38.46% | -11.34 |
 | BCC | 504 | 83.27% | 82.70% | +0.57 |
@@ -27,34 +25,24 @@ E10 的 Macro F1 比 E07 高 3.33 个百分点，Accuracy 高 0.48 个百分点�
 | SCCKA | 95 | 60.00% | 61.00% | -1.00 |
 | VASC | 9 | 80.00% | 61.54% | +18.46 |
 
-E10 在 6 类 F1 更高，AKIEC、NV、SCCKA 更低，不能称为所有类别均改善。DF／INF 各只有 10 例，VASC 只有 9 例，小类别分数对个别预测较敏感。固定 holdout 有历史使用记录，不能称整个项目从未使用过的外部盲测；没有患者 ID，不宣称患者级隔离。
+E10 has higher F1 for 6 classes and lower F1 for AKIEC, NV, and SCCKA; it does not improve every class. DF and INF each have only 10 cases, and VASC has 9, making their scores sensitive to individual predictions. The fixed holdout has historical exposure and is not an external blind test never used by the project. Patient IDs are unavailable, so patient-level separation is not claimed.
 
-## Refit 与评估方法
+## Refit and evaluation method
 
-E10 的五折最佳 epoch 为 9、51、21、10、13，中位数 13；E07 为 48、14、40、9、14，
-中位数 14。两者从 ImageNet V2 独立初始化，在 3,968 个 MILK 开发病例＋20,279 张 ISIC
-训练图上按固定轮数训练；无验证早停，不从 CV checkpoint 续训。类别权重按完整训练侧
-重新计算，E10 元数据也只在完整训练侧重新拟合。
+E10's best CV epochs are 9, 51, 21, 10, and 13, with median 13. E07's are 48, 14, 40, 9, and 14, with median 14. Both independently initialized from ImageNet V2 and trained for those fixed lengths on 3,968 MILK development cases plus 20,279 ISIC training images, without validation early stopping or continuation from a CV checkpoint. Class weights were recalculated on the full training side; E10 metadata was also refitted using only that training side.
 
-四个 refit checkpoint 内容及加载核对通过。最终评估每个模型对 holdout 推理一次，
-复用其已拟合元数据，不做 TTA、概率校准、融合或阈值调整。九类平均包含全部固定类别，
-undefined precision／recall／F1 记为 0；相同概率取类别顺序中第一类。
+Content and loading checks passed for all four refit checkpoints. Final evaluation ran each model once over the holdout using its fitted metadata, without TTA, probability calibration, ensembling, or threshold adjustment. Macro averages include all fixed classes, undefined precision/recall/F1 are set to 0, and tied probabilities select the first class in the fixed order.
 
-## 公开表图与来源
+## Public tables, figures, and provenance
 
-- [总体对照](summary.csv) 包含精确分数、角色、样本数、轮数及实际 checkpoint SHA-256。
-- [逐类对照](per_class_comparison.csv) 保留全部九类，包括 E10 分数更低的类别。
-- E10：[指标](E10/evaluation/metrics.json)、[逐类表](E10/evaluation/per_class_metrics.csv)、[计数图](E10/evaluation/confusion_matrix.png)、[归一化图](E10/evaluation/confusion_matrix_normalized.png)。
-- E07：[指标](E07/evaluation/metrics.json)、[逐类表](E07/evaluation/per_class_metrics.csv)、[计数图](E07/evaluation/confusion_matrix.png)、[归一化图](E07/evaluation/confusion_matrix_normalized.png)。
-- 两模型每种混淆矩阵也提供同名 CSV，行是真实类别，列是预测类别。
+- The [overall comparison](summary.csv) contains precise scores, roles, case counts, epoch counts, and actual checkpoint SHA-256 hashes.
+- The [per-class comparison](per_class_comparison.csv) retains all nine classes, including those where E10 scores lower.
+- E10: [metrics](E10/evaluation/metrics.json), [per-class table](E10/evaluation/per_class_metrics.csv), [count matrix](E10/evaluation/confusion_matrix.png), and [normalized matrix](E10/evaluation/confusion_matrix_normalized.png).
+- E07: [metrics](E07/evaluation/metrics.json), [per-class table](E07/evaluation/per_class_metrics.csv), [count matrix](E07/evaluation/confusion_matrix.png), and [normalized matrix](E07/evaluation/confusion_matrix_normalized.png).
+- Both matrix types are also available as same-named CSV files for each model; rows are true classes and columns are predicted classes.
 
-结果回收时，20 个原始产物的大小与 SHA-256 全部一致，已核对每组 1,037 个唯一病例的
-完整覆盖、概率与保存的九类指标。整数计数精确一致；跨 Python 浮点复算最大差异
-`1.1102230246251565e-16`，在既有 `1e-12` 绝对容差内。公开交付不再次推理。
+All 20 recovered original artifacts matched their recorded sizes and SHA-256 hashes. Complete coverage of 1,037 unique cases per model, probabilities, and saved nine-class metrics was verified. Integer counts matched exactly. The largest floating-point difference across Python recomputations was `1.1102230246251565e-16`, within the existing absolute tolerance of `1e-12`. Publication did not rerun inference.
 
-本目录只保留聚合结果。两份公开 metrics JSON 移除了来源路径，数值与原始结果相同，
-但文件哈希已改变；其中来源 SHA 仍标识未公开的原始标签／概率文件。原图、权重、
-逐病例概率、对齐标签、完整日志和内部运行配置均未发布。
+This directory contains aggregate results only. Source paths were removed from the two public metrics JSON files; numerical values match the originals, but file hashes differ. Their source SHA values still identify the unpublished original label/probability files. Images, weights, case-level probabilities, aligned labels, full logs, and internal run configurations were not published in this delivery.
 
-B 的 [refit 公开摘要](../../refit/20261031_e10_e07_v1/README.md) 已纳入整合版本；
-A／B／C 的交付和集成检查见 [贡献记录](../../../docs/contributions.md)。
+B's [public refit summary](../../refit/20261031_e10_e07_v1/README.md) is included in the integrated version.

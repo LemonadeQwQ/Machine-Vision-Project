@@ -1,95 +1,95 @@
-# ResNet 九类数据协议 v1
+# Nine-class ResNet data protocol v1
 
-## 2026-11-22 固定 holdout 的最终模型选择记录
+## 2026-11-22 final model selection on the fixed holdout
 
-最终交付采用 E14-GPM 完整 refit 第 35 轮。完整训练池为 3,968 个 MILK 开发病例和 20,279 个 ISIC 样本，固定 holdout 为 1,037 个 MILK 病例。九类顺序及冻结成员关系沿用既有协议。
+The final delivery uses epoch 35 of the E14-GPM full-pool refit. The complete training pool contains 3,968 MILK development cases and 20,279 ISIC samples; the fixed holdout contains 1,037 MILK cases. The nine-class order and frozen membership follow the existing protocol.
 
-项目在原预定第 46 轮正式评估之后，先比较 CV fold_3 和 refit 的 15、28、46 轮，再确定 1、5、10、15、20、25、30、35、46 的探索网格。第 35 轮最终选择使用了这份 holdout 的结果，其 Macro F1 58.68% 和准确率 75.12% 按探索性选模后成绩报告。原固定第 46 轮正式基线为 Macro F1 53.75%。
+After the original prespecified epoch-46 evaluation, the project first compared CV fold_3 and refit epochs 15, 28, and 46, then defined the exploratory grid of epochs 1, 5, 10, 15, 20, 25, 30, 35, and 46. Epoch 35 was selected using this holdout, so its 58.68% Macro F1 and 75.12% accuracy are reported as results after exploratory model selection. The original fixed epoch-46 formal baseline achieved 53.75% Macro F1.
 
-配对区间按病例有放回重采样 10,000 次，每次所有轮数共用索引。数据单位为病灶，原始数据未提供可用于患者级分组的完整标识。完整聚合比较见 [最终结果](../reports/experiments/20261122_e14_gpm_final/SUMMARY.md)。下文保留初始数据准备和历次验收记录。
+Paired intervals use 10,000 case resamples with replacement, sharing the same indices across epochs in each replicate. The unit is a lesion; the source data do not provide complete identifiers suitable for patient-level grouping. See the [final results](../reports/experiments/20261122_e14_gpm_final/SUMMARY.md) for the full aggregate comparison. The initial preparation protocol and successive acceptance records are retained below.
 
-## 来源和标签
+## Sources and labels
 
-官方来源：[下载页](https://challenge.isic-archive.com/data/)、[MILK 类别定义](https://challenge.isic-archive.com/landing/milk10k/)、[ISIC 2019 类别定义](https://challenge.isic-archive.com/landing/2019/)。
+Official sources: [downloads](https://challenge.isic-archive.com/data/), [MILK class definitions](https://challenge.isic-archive.com/landing/milk10k/), and [ISIC 2019 class definitions](https://challenge.isic-archive.com/landing/2019/).
 
-九类顺序固定为 `AKIEC,BCC,BKL,DF,INF,MEL,NV,SCCKA,VASC`。MILK 排除 BEN_OTH／MAL_OTH，这是课程既定九类子任务，不是官方十一类完整任务。ISIC 的 AK 并入更宽的 AKIEC，SCC 并入 SCCKA；BKL／VASC 作为相应更宽目标类别的子集。两个来源的诊断细分并不完全相同，具体映射、理由和来源逐项记录在 `configs/schema/label_mapping.csv`。UNK 排除，绝不当作 INF；未知标签阻断准备。
+The fixed class order is `AKIEC,BCC,BKL,DF,INF,MEL,NV,SCCKA,VASC`. MILK excludes BEN_OTH/MAL_OTH: this is the course's nine-class subtask, not the complete official eleven-class task. ISIC AK maps to the broader AKIEC category, SCC to SCCKA, and BKL/VASC to subsets of the corresponding broader target categories. Diagnostic subdivisions are not identical across sources; individual mappings, rationales, and citations are recorded in `configs/schema/label_mapping.csv`. UNK is excluded and never treated as INF. Unrecognized labels stop preparation.
 
-数据单位：MILK 每病灶一行，关联两张真实图片；ISIC 每图一行，已知 lesion ID 用于分组，允许同病灶多张不同照片。sample_id 带来源前缀，图片路径相对统一数据根目录。不使用旧 L 编号，也不猜原始编号与旧编号的映射。
+The data unit is one row per MILK lesion linked to two real images, and one row per ISIC image. Known ISIC lesion IDs are used for grouping, allowing distinct photos of one lesion. Each sample_id has a source prefix, and image paths are relative to a common dataset root. The old L identifiers are not used, and mappings between original and old identifiers are not guessed.
 
-元数据仅 age、sex、site、skin tone；诊断、病理确认、厚度、来源标识和 MONET 概念分数不进入本轮模型。年龄按训练折均值／标准差编码；类别词表仅训练折拟合；未知／缺失独立编码，肤色保留官方 0～5 编码。ISIC 缺临床图和肤色，使用明确 mask，不生成伪临床图。原始表无 patient ID，分组依据病灶和图片相似性，不能宣称患者级隔离。
+Metadata consists only of age, sex, anatomical site, and skin tone. Diagnosis, pathological confirmation, thickness, source identity, and MONET concept scores are excluded from the metadata inputs at this stage. Age uses training-fold mean/standard-deviation encoding; categorical vocabularies are fitted on the training fold only. Unknown/missing values have separate encodings, and skin tone retains the official 0–5 coding. ISIC lacks clinical images and skin tone, so explicit masks are used rather than fabricated clinical images. The source tables lack patient IDs; grouping uses lesions and image similarity, not established patient-level separation.
 
-## 划分与保守去重
+## Splits and conservative duplicate handling
 
-保留 `DATA/PROCESSED_DATA/train_split.csv`／`val_split.csv` 原始成员关系，先过滤为九类：开发 4,150、holdout 1,037。固定 holdout 标签不参与调参，只有其图片相似关系用于泄漏隔离。
+The original membership of `DATA/PROCESSED_DATA/train_split.csv` and `val_split.csv` is retained, first filtered to nine classes: 4,150 development cases and 1,037 holdout cases. Under the initial preparation protocol, fixed-holdout labels were not used for tuning; only image-similarity relationships were used for leakage isolation.
 
-对两套训练图片共 35,811 张生成 64 位 pHash（32×32 灰度 DCT），查询 8 种旋转／镜像的最小 Hamming 距离 ≤4；共 9,253 对候选。结合原始文件 SHA-256、MILK 配对关系、ISIC 已知病灶 ID 形成连通组。这些是保守候选，不是人工确认的重复。裁剪、视角差异和未知患者关系仍可能遗漏；相似但不同病例也可能被合组。
+A 64-bit pHash (32×32 grayscale DCT) was computed for all 35,811 images in the two Training releases. Searching the minimum Hamming distance across 8 rotations/reflections at distance ≤4 produced 9,253 candidate pairs. Original-file SHA-256 hashes, MILK pairing, and known ISIC lesion IDs were combined into connected groups. These are conservative candidates, not manually confirmed duplicates. Cropping, viewpoint differences, and unknown patient relationships may remain undetected; similar but distinct cases may also be grouped together.
 
-本协议采用以下保守的数据隔离规则：
+The protocol applies these conservative separation rules:
 
-- 固定 holdout 不移动。与它同组的开发病例排除 182，留下开发 3,968。
-- ISIC 中与任一 MILK 图片同组的图片排除 4,449；组内标签冲突排除 566；剩余完全相同图片只保留字典序第一张，排除 37。以上按该顺序应用，原因互斥。
-- ISIC 最终 20,279 张。原始 50 个精确重复组中的两组冲突也被隔离；566 是包含相似／病灶分组后的数目，不能称全部都是确证错标。
-- 不删除任何原图；完整排除表、类别计数、输入来源哈希在 `DATA/manifests/`；相似性明细缓存位于被忽略的 `DATA/cache/`。
+- The fixed holdout is unchanged. Excluding 182 development cases in its groups leaves 3,968 development cases.
+- ISIC excludes 4,449 images grouped with any MILK image, then 566 images in label-conflicting groups. Among remaining byte-identical images, only the lexicographically first is retained, excluding 37. These steps are applied in this order with mutually exclusive exclusion reasons.
+- The final ISIC pool contains 20,279 images. Two conflicting groups among the original 50 exact-duplicate groups are also isolated. The count of 566 includes similarity/lesion grouping and must not be described as entirely confirmed mislabeling.
+- No original images are deleted. Complete exclusion tables, class counts, and input-source hashes are generated in `DATA/manifests/`; detailed similarity caches are in the ignored `DATA/cache/` directory.
 
-只在开发集上以 `StratifiedGroupKFold(5, shuffle=True, random_state=42)` 分组分层；编号 0～4。逐折训练／验证无同组交集，OOF 覆盖每个开发病例恰好一次。每折所有九类均须存在，否则报错。ISIC 不进入验证或 holdout，与 MILK 的潜在重复已在全局保守隔离。
+Only the development set is split using `StratifiedGroupKFold(5, shuffle=True, random_state=42)`, with fold IDs 0–4. Each fold's training and validation groups are disjoint, and OOF predictions cover every development case exactly once. All nine classes must appear in each fold, or preparation fails. ISIC does not enter validation or holdout; potential overlap with MILK is conservatively isolated globally.
 
-## 重建和版本
+## Reconstruction and versioning
 
-在仓库根目录用 CPU 环境运行：
+Run in a CPU environment from the repository root:
 
 ```powershell
 .\.venv\Scripts\python.exe -m src.data.deduplicate
 .\.venv\Scripts\python.exe -m src.data.prepare
 ```
 
-前者逐图解码并缓存相似性；后者生成新清单。输入必须为下载审计对应的官方文件。`version.json` 记录文件哈希；同目录重建如有任何差异会拒绝覆盖，要求新输出目录与复核。跨系统重建也须比较哈希，不能静默替换。
+The first command decodes images and caches similarity information; the second generates new manifests. Inputs must match the official files in the download audit. `version.json` records file hashes. Reconstruction into an existing directory refuses to overwrite any differing result and requires a new output directory and review. Hashes must also be compared across operating systems; differences must not be silently replaced.
 
-public 只包含 `class_counts.csv`、`summary.json` 和 `version.json` 三份汇总／哈希材料。逐病例清单、排除明细及 `folds/` 需在具有官方数据和审计输入的本地环境生成，未随此仓库公开。版本文件列出这些未公开清单的哈希是预期行为；不能创建空文件代替。离线 CI 使用人工输入，不要求真实图片或逐病例清单。
+The public manifest exports are `class_counts.csv`, `summary.json`, and `version.json`. Full case-level input manifests, exclusion details, and `folds/` must be generated locally with the official data and audit inputs; those files are not published in the repository. Their hashes appearing in the version file is expected; do not substitute empty files. Offline CI uses synthetic inputs and does not require real images or full case-level manifests.
 
-官方测试集全部与本轮训练隔离。固定 holdout 继承历史成员，不能称“整个项目从未看过的外部盲测”。本轮指标固定九类 argmax Macro F1，和官方 MILK 十一类逐类别阈值评分不是同一个评分任务。
+Official Test data are entirely separate from this training protocol. The fixed holdout inherits historical membership and is not an external blind test never used by the project. The metric is fixed-nine-class argmax Macro F1, which differs from the official MILK eleven-class task's per-class threshold scoring.
 
-## 29 日实际五折验收
+## October 29 five-fold acceptance record
 
-新核心 E00／E01／E02 共 15 折完成。冻结清单哈希未改变；三组 OOF 均恰好覆盖 3,968 个开发病例一次。训练／验证及开发／holdout 的病灶／相似组交集为零，ISIC 未进入核心训练或折验证。来源说明见 [data_sources.md](data_sources.md)，可公开聚合证据见 [数据验收](../reports/data_audit/20261029_cv_acceptance.json)。固定 holdout 未评估。
+The 15 folds of E00/E01/E02 completed. Frozen manifest hashes were unchanged, and each configuration's OOF predictions covered all 3,968 development cases exactly once. Lesion/similarity-group intersections were empty between training and validation and between development and holdout. ISIC entered neither core training nor fold validation. See [data_sources.md](data_sources.md) and the public aggregate [data acceptance record](../reports/data_audit/20261029_cv_acceptance.json). At that stage, the fixed holdout had not been evaluated.
 
-## 2026-10-31 最终数据与实验验收
+## 2026-10-31 final data and experiment acceptance
 
-本轮九类 ResNet 协议已完成 E00～E10 共 11 组配置、55 折交叉验证。所有实验使用相同的五折冻结划分，每组 OOF 均覆盖全部 3,968 个 MILK 开发病例，每个病例在该实验中恰好接受一次折外验证。
+The nine-class ResNet stage completed all 11 configurations E00–E10 and 55 CV folds. All experiments used the same frozen five-fold split; each configuration's OOF predictions covered all 3,968 MILK development cases exactly once.
 
-训练／验证之间，以及开发集／固定 holdout 之间的病灶与相似组交集均为零。ISIC2019 只用于对应实验的训练侧，不进入折验证或固定 holdout。
+Lesion and similarity-group intersections were empty between training and validation and between development and fixed holdout. ISIC2019 was used only on the training side of the corresponding experiments, never in fold validation or fixed holdout.
 
-交叉验证完成后，选定 E10 为主模型、E07 为对照模型。两个配置分别使用全部 3,968 个 MILK 开发病例与 20,279 张 ISIC 训练图像进行 refit，每个模型有 24,247 条训练记录。
+After CV, E10 was selected as the primary model and E07 as the control. Both were refitted on all 3,968 MILK development cases and 20,279 ISIC training images, giving 24,247 training records per model.
 
-两个 refit 模型均已在相同的 1,037 个固定 MILK holdout 病灶上完成评估。CV、refit 和 holdout 的完成情况应分别理解，不将训练指标作为测试指标。
+Both refit models completed evaluation on the same 1,037 fixed MILK holdout lesions. CV, refit, and holdout completion are separate stages; training metrics are not test metrics.
 
-以上为 2026 年 10 月 31 日的最新完成状态。前文 29 日验收仍保留为历史记录，不代表当前全部实验状态。
+This records completion as of October 31, 2026. The October 29 acceptance section remains a historical record rather than the current status of all experiments.
 
-## E11～E13 的数据输入
+## E11–E13 data inputs
 
-E11（Gate）、E12（PanDerm）和 E13（MONET）沿用上述冻结的九类标签、3,968 个开发病例、1,037 个固定 holdout 病灶和同一五折划分；不新增数据清单，不重建划分，也不改变任何数据人口或已完成的 E00～E10 结果。
+E11 (Gate), E12 (PanDerm), and E13 (MONET) use the same frozen nine-class labels, 3,968 development cases, 1,037 fixed-holdout lesions, and five folds. They add no input manifests, rebuild no splits, and change neither the population nor completed E00–E10 results.
 
-ISIC2019 的 20,279 张图像仍只用于训练侧，不进入折验证或固定 holdout。ISIC 样本没有临床图时，相应的临床分支按缺失处理。元数据的拟合只使用训练侧数据。
+The 20,279 ISIC2019 images remain training-only. Missing ISIC clinical images are handled as a missing clinical branch. Metadata fitting uses training-side data only.
 
-E13 的 MONET 概念分数由冻结的 MONET 模型在运行时实时计算，输入与皮肤镜分支相同的增强后 224×224 皮肤镜张量，不读取此前阶段生成的任何概念 CSV。训练、恢复和打包使用统一的源码指纹，覆盖 `src/`、`scripts/` 下的 Python 文件，以及 PanDerm、MONET 的第三方来源与许可文件。
+E13 computes concept scores at runtime with frozen MONET, using the same augmented 224×224 dermoscopic tensor as the dermoscopic branch. It does not read concept CSVs generated in earlier stages. Training, resume, and packaging share a source fingerprint covering Python files under `src/` and `scripts/`, plus PanDerm/MONET third-party source and license files.
 
-本节说明数据输入约定；E11～E13 正式 15 折及 E14 组合结果的聚合指标见[结果摘要](../reports/experiments/20261115_e11_e14_summary/SUMMARY.md)。逐病例记录仍不公开。
+This section defines data inputs. Aggregate results for the 15 formal E11–E13 folds and E14 combinations are in the [result summary](../reports/experiments/20261115_e11_e14_summary/SUMMARY.md). That aggregate delivery did not include case-level records.
 
-## E14 组合实验的数据输入
+## E14 combination-experiment data inputs
 
-E14 包含 `E14-GP`（Gate + PanDerm）、`E14-GM`（Gate + MONET）、`E14-PM`（PanDerm + MONET）和 `E14-GPM`（三者同时开启）。它们与 E11～E13 共用同一份冻结数据，不新增数据清单，不重建划分，也不改变 E00～E13 已完成的数据人口。
+E14 includes `E14-GP` (Gate + PanDerm), `E14-GM` (Gate + MONET), `E14-PM` (PanDerm + MONET), and `E14-GPM` (all three). They share the frozen E11–E13 data without adding input manifests, rebuilding splits, or changing the populations of completed E00–E13 experiments.
 
-- **标签与划分**：沿用九类顺序和同一五折（`StratifiedGroupKFold(5, shuffle=True, random_state=42)`，编号 0～4）。每个 E14 配置各对应五折，开发集 3,968 个 MILK 病例每例在该配置中恰好接受一次折外验证。
-- **固定 holdout**：1,037 个 MILK 病灶，不参与折内训练、验证、调参或选模，与开发集的病灶／相似组交集为零。
-- **训练侧 ISIC**：20,279 张 ISIC2019 图像，只进入训练侧，不进入折验证或固定 holdout。
-- **refit 输入**：refit 使用全部 3,968 个开发病例加 20,279 张 ISIC 训练图像，共 24,247 条训练记录；通用 refit 入口要求匹配的完整五折结果，固定 holdout 仍不进入 refit 的训练或选模。
-- **训练侧拟合统计**：年龄均值／标准差、类别词表、类别权重等统计量只用训练侧数据拟合。交叉验证中每折仅用该折训练集拟合；refit 中仅用 24,247 条 refit 输入拟合；验证折、固定 holdout 不参与。各折因此可能有不同的元数据编码维数，这是预期行为，会单独记录。
-- **缺失模态**：ISIC 样本没有临床图和肤色，按缺失处理，使用明确的 mask，不生成伪临床图；临床分支缺失时跳过临床编码器，Gate 的缩放固定为 1。MONET 概念分数仍由冻结 MONET 模型在运行时，基于与皮肤镜分支相同的增强后 224×224 张量实时计算，不读取任何预先生成的概念 CSV，与 PanDerm 同时开启时也不使用独立裁剪或额外 processor。
-- **公开范围**：不包含逐病例清单、排除明细、原图或 `folds/`；它们仍须在拥有官方数据和审计输入的本地环境生成，版本文件列出其哈希是预期行为。
+- **Labels and splits:** The same nine-class order and five folds are retained (`StratifiedGroupKFold(5, shuffle=True, random_state=42)`, IDs 0–4). Each E14 configuration has five folds, validating each of the 3,968 MILK development cases out of fold exactly once.
+- **Fixed holdout:** The 1,037 MILK lesions do not enter fold training, validation, tuning, or formal selection. Their lesion/similarity groups are disjoint from development groups.
+- **Training-only ISIC:** The 20,279 ISIC2019 images enter training only, never fold validation or fixed holdout.
+- **Refit inputs:** Refit uses all 3,968 development cases plus 20,279 ISIC training images, totaling 24,247 records. The general refit entry requires matching complete five-fold results; the fixed holdout does not enter refit training or the formal selection rule.
+- **Training-fitted statistics:** Age mean/standard deviation, categorical vocabularies, and class weights use training-side data only. Each CV fold fits them on that fold's training set; refit fits them on its 24,247 training inputs. Validation and fixed holdout do not participate. Metadata dimensions may therefore differ across folds; this is expected and recorded separately.
+- **Missing modalities:** ISIC lacks clinical images and skin tone. Explicit masks represent missing inputs without fabricating images. When the clinical branch is absent, its encoder is skipped and Gate scales are fixed at 1. Frozen MONET computes scores at runtime from the same augmented 224×224 tensor as the dermoscopic branch, without precomputed concept CSVs. Combining MONET with PanDerm does not introduce a separate crop or extra processor.
+- **Publication scope:** Full case-level input manifests, exclusion details, original images, and `folds/` are not included. Users generate them locally from official data and audit inputs; their hashes in the version file are expected.
 
-本节只说明 E14 的数据输入约定，不包含实验结果；仍然没有患者 ID，不能宣称患者级独立性，固定 holdout 也不是整个项目从未使用过的外部盲测集。
+This section defines E14 data inputs, not experimental results. Patient IDs remain unavailable, so patient-level independence cannot be claimed; the fixed holdout is not an external blind test never previously used in the project.
 
-## 研究限制
+## Research limitations
 
-原始数据没有可用的患者 ID，因此不能宣称患者级独立性。图像相似候选不等于人工确认重复。固定 holdout 有历史项目使用记录，不能称为整个项目从未使用过的外部盲测集。原图及逐病例清单不随本次公开交付上传。
+The source data lack usable patient IDs, preventing a claim of patient-level independence. Image-similarity candidates are not manually confirmed duplicates. The fixed holdout has historical project exposure and cannot be described as a previously unseen external blind test. Original images and full case-level input manifests are not uploaded in the public delivery.
 
-最终公开聚合验收见 [数据验收报告](../reports/data_audit/20261031_final_acceptance.json)，元数据字段和缺失率见 [Metadata Inventory](metadata_inventory.md)。
+The final aggregate data acceptance record is the [data acceptance report](../reports/data_audit/20261031_final_acceptance.json). Metadata fields and missingness rates are in the [Metadata Inventory](metadata_inventory.md).

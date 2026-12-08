@@ -1,52 +1,54 @@
-# 模型选择与固定 holdout 边界
+# Model selection and the fixed-holdout boundary
 
-## 2026-11-22 最终交付采用第 35 轮 GPM refit
+## 2026-11-22: Final delivery uses GPM refit epoch 35
 
-原正式方案按五折最佳轮数 23、19、46、55、47 的中位数执行固定 46 轮 refit，并完成同一 1,037 例 holdout 的正式评估，Macro F1 为 53.75%，准确率为 68.66%。
+The original formal plan fixed refit at 46 epochs, the median of the five best CV epochs: 23, 19, 46, 55, and 47. Evaluation on the same 1,037-case holdout completed with 53.75% Macro F1 and 68.66% accuracy.
 
-随后进行两阶段探索。先比较 15、28、46 轮，再在观察前次结果后确定 1、5、10、15、20、25、30、35、46 的后续网格。后续网格使用一条新的完整 refit 轨迹，保留每个指定轮数的真实 checkpoint。项目于 11 月 22 日选择第 35 轮作为最终交付，Macro F1 为 58.68%、准确率为 75.12%，正确 779 / 1,037。
+Exploration then proceeded in two stages. The first compared epochs 15, 28, and 46. After those results were observed, a later grid of epochs 1, 5, 10, 15, 20, 25, 30, 35, and 46 was defined. This grid used a new complete refit trajectory retaining the actual checkpoint at each requested epoch. On November 22, the project selected epoch 35 for final delivery: 58.68% Macro F1, 75.12% accuracy, and 779 / 1,037 correct cases.
 
-最终选择使用了已历史使用的固定 holdout，以上成绩按探索性选模后结果报告。原预定第 46 轮的 53.75% 作为正式基线列示。第 35 轮相对第 46 轮差值为 +4.93 个百分点，按 10,000 次同病例重采样得到单项比较的 95% 百分位区间为 −0.70 至 +10.70 个百分点。
+The final choice used the historically exposed fixed holdout, so these are results after exploratory selection. The original prespecified epoch-46 score of 53.75% remains the formal baseline. Epoch 35 improves the point estimate by +4.93 percentage points; 10,000 paired case resamples give a comparison-specific 95% percentile interval of −0.70 to +10.70 percentage points.
 
-第 35 轮保留 epoch=35、refit_complete=false，轨迹配置 max_epochs=46。新第 15、46 轮与对应历史模型逐张量完全一致，使用已验收预测。各轮结果、训练损失及 CV 覆盖折数见 [最终聚合结果](../reports/experiments/20261122_e14_gpm_final/SUMMARY.md)。
+Epoch 35 retains epoch=35 and refit_complete=false, with trajectory configuration max_epochs=46. The new epoch-15 and epoch-46 model tensors exactly match their historical counterparts, and their accepted predictions are reused. Per-epoch results, training losses, and CV fold coverage are in the [final aggregate results](../reports/experiments/20261122_e14_gpm_final/SUMMARY.md).
 
-## 2026-11-15 历史选择与当时 refit 状态
+## 2026-11-15: Historical selection and refit status at that time
 
-本轮八候选为 E10、E11、E12、E13、E14-GP、E14-GM、E14-PM、E14-GPM。主排序使用未四舍五入的五折平均九类 Macro F1；仅差值不超过1e-12才依次比较附加模块更少、可训练参数更少、稳定配置标识字典序。本次没有数值并列。完整聚合表和逐折分数见[结果摘要](../reports/experiments/20261115_e11_e14_summary/SUMMARY.md)。
+The eight candidates were E10, E11, E12, E13, E14-GP, E14-GM, E14-PM, and E14-GPM. The primary ranking used unrounded five-fold mean nine-class Macro F1. Only differences no greater than 1e-12 invoked the tie breakers, in order: fewer added modules, fewer trainable parameters, then lexicographic order of stable configuration IDs. There were no numerical ties. Complete aggregate tables and fold scores are in the [result summary](../reports/experiments/20261115_e11_e14_summary/SUMMARY.md).
 
-GPM均值0.6109335454042119，高于E12的0.605254719272335，差0.5678826个百分点，但同折仅胜出2/5，优势仍不确定。CV参与选epoch和选配置，组合搜索增加选择偏差；不宣称显著或稳定优越。新35折按用户批准的精简验收复算保存预测并核对历史和回收文件SHA256，未把所有正式checkpoint重载或验证折重推理冒充已执行。
+GPM's mean was 0.6109335454042119 versus E12's 0.605254719272335, a difference of 0.5678826 percentage points. GPM won only 2/5 paired folds, so its advantage remains uncertain. CV selected both epochs and configurations, and combination search adds selection bias; statistical significance or stable superiority is not claimed. The 35 new folds underwent the user-approved abbreviated acceptance: recomputing saved predictions, checking histories, and verifying SHA256 hashes of recovered files. This did not include reloading every formal checkpoint or rerunning all validation-fold inference.
 
-GPM五折best epoch为23、19、46、55、47，中位数固定46。完整训练侧为3,968开发病例＋20,279 ISIC条目，从官方预训练独立初始化，重新拟合完整训练侧元数据及类别权重；不接续CV模型，不以验证或holdout早停。最后保存的2026-11-15观测为排队，尚未确认实际开跑；本公开交付不包含完成的GPM refit或新holdout结果。已使用的holdout不是新的盲测。
+GPM's best epochs were 23, 19, 46, 55, and 47, fixing refit at their median of 46. The full training side contained 3,968 development cases plus 20,279 ISIC samples. The model was to initialize independently from official pretrained weights, refit metadata and class weights on the complete training side, and use neither a CV checkpoint nor validation/holdout early stopping. The last saved observation on 2026-11-15 was queued, with startup unconfirmed; that public delivery included no completed GPM refit or new holdout result. The previously used holdout was not a new blind test.
 
-公开代码与历史训练快照的来源摘要不同。运行refit必须复用对应CV来源，不能关闭源码、数据、配置或资产守卫。E14 的 A/B/C 公开实现已整合，详见[实现契约](e14_gpm_implementation.md)。以下为此前E10／E07的历史选择与完成记录。
+Public code and historical training snapshots have different source digests. Refit must use the source corresponding to its CV results; source, data, configuration, and asset checks must remain enabled. E14's A/B/C public implementation is integrated; see the [implementation contract](e14_gpm_implementation.md). The remaining sections retain the earlier E10/E07 selection and completion record.
 
-以下逐折选 epoch、早停和 refit 轮数规则在正式训练前确定。2026-10-31，小组决定把“最好的配置”用于 refit；按项目既有主指标“五折平均九类 Macro F1”核对，E10 在十一组中唯一最高（57.00%），pooled OOF Macro F1 也最高（56.92%）。用户随后明确授权 **E10 为主模型、E07 为对照**，两组 refit 训练已完成，分别为 13／14 轮，四个最终 checkpoint 已通过本地 CPU 内容与加载核对，固定 holdout 已完成并核对；E10／E07 的 Macro F1 为 56.62%／53.28%，结果见 [holdout 摘要](../reports/holdout/20261031_holdout_e10_e07_v1/SUMMARY.md)。跨配置选择是在 CV 后作出的，不宣称训练前注册。双模型训练记录见 [refit 公开摘要](../reports/refit/20261031_e10_e07_v1/README.md)。
+## Earlier E10/E07 selection and completion record
 
-- 各折从相同 ResNet-50 ImageNet V2 权重独立创建模型和 AdamW，不使用上一折权重；seed 为 42。
-- 每折最多 100 epoch。只有折验证九类 Macro F1 严格大于历史最佳才更新 `best.pt`，同分保留较早 epoch。
-- 连续 15 轮未提升则停止；每轮保存 `last.pt`。恢复须保持同一折、配置、数据和源码指纹，只恢复最后完整 epoch。
-- 最佳 epoch 的概率用于报告五折均值、样本标准差及 pooled OOF。验证折参与选 epoch，CV 属于开发选模估计。
+The per-fold epoch-selection, early-stopping, and refit-length rules below were fixed before formal training. On 2026-10-31, the group decided to refit the best configuration. Under the project's existing primary metric, five-fold mean nine-class Macro F1, E10 was uniquely highest among eleven configurations at 57.00%, and also had the highest pooled OOF Macro F1 at 56.92%. The user then explicitly authorized **E10 as primary and E07 as control**. Both refits completed at 13/14 epochs; four final checkpoints passed local CPU content and strict-loading checks, and fixed-holdout evaluation completed and was verified. E10/E07 achieved 56.62%/53.28% Macro F1; see the [holdout summary](../reports/holdout/20261031_holdout_e10_e07_v1/SUMMARY.md). The cross-configuration choice was made after CV and was not preregistered. Training records are summarized in the [public refit record](../reports/refit/20261031_e10_e07_v1/README.md).
 
-| 实验 | 五折最佳 epoch（fold 0～4） | 若选入 refit 的 epoch |
+- Each fold independently creates a model from the same ResNet-50 ImageNet V2 weights and a new AdamW optimizer, without another fold's weights; seed is 42.
+- Each fold runs for at most 100 epochs. Only a strict increase in nine-class validation Macro F1 updates `best.pt`; ties retain the earlier epoch.
+- Training stops after 15 epochs without improvement; `last.pt` is saved every epoch. Resume requires the same fold, configuration, data, and source fingerprints and starts from the last complete epoch.
+- Probabilities from the best epoch are used for the five-fold mean, sample SD, and pooled OOF. Since validation folds select epochs, CV estimates development-selection performance.
+
+| Experiment | Best epochs for folds 0–4 | Refit epochs if selected |
 |---|---|---:|
-| E00 | 92、10、20、39、39 | 39 |
-| E01 | 43、32、24、49、11 | 32 |
-| E02 | 38、27、18、16、20 | 20 |
-| E03 | 58、31、31、17、36 | 31 |
-| E04 | 23、34、12、14、33 | 23 |
-| E05 | 16、34、24、42、14 | 24 |
-| E06 | 15、13、7、14、21 | 14 |
-| E07（对照，refit 已完成） | 48、14、40、9、14 | 14 |
-| E08 | 27、16、32、16、10 | 16 |
-| E09 | 12、11、33、15、53 | 15 |
-| E10（主模型，refit 已完成） | 9、51、21、10、13 | 13 |
+| E00 | 92, 10, 20, 39, 39 | 39 |
+| E01 | 43, 32, 24, 49, 11 | 32 |
+| E02 | 38, 27, 18, 16, 20 | 20 |
+| E03 | 58, 31, 31, 17, 36 | 31 |
+| E04 | 23, 34, 12, 14, 33 | 23 |
+| E05 | 16, 34, 24, 42, 14 | 24 |
+| E06 | 15, 13, 7, 14, 21 | 14 |
+| E07 (control, refit completed) | 48, 14, 40, 9, 14 | 14 |
+| E08 | 27, 16, 32, 16, 10 | 16 |
+| E09 | 12, 11, 33, 15, 53 | 15 |
+| E10 (primary, refit completed) | 9, 51, 21, 10, 13 | 13 |
 
-29 日全部 15 折完成：E00 fold 0 达到 100 轮，其余 14 折早停。检查点、历史和停止边界均已核对；15 个最佳模型重推理原验证折，概率与保存结果一致。
+All 15 core folds completed on October 29. E00 fold 0 reached 100 epochs; the other 14 stopped early. Checkpoints, histories, and stopping boundaries were verified. Replaying all 15 best models on their original validation folds reproduced the saved probabilities.
 
-refit 轮数取五折最佳 epoch 中位数，在完整开发集重新初始化并训练。对应扩充实验才加入 ISIC。完成 refit 后才允许固定 holdout 推理，不得用 holdout 调参或选轮数。
+Under the formal rule, refit independently initializes and trains on the complete development set for the median of the five best epochs, adding ISIC only for designated expansion experiments. Fixed-holdout inference is allowed only after refit completes; holdout is not used to tune parameters or choose epochs.
 
-上表给出按既定规则算出的轮数，本次已完成 E10 主模型和 E07 对照的 refit 训练；**固定 holdout 已完成，两组结果完整报告**。两组都使用 3,968 个 MILK 开发病例＋20,279 个 ISIC 训练样本，从 ImageNet V2 重新初始化，按完整训练侧重算类别权重，E10 另重新拟合元数据统计。`src/infer.py` 拒绝用普通折 checkpoint 或未完成的 refit checkpoint 预测固定 holdout；不用 holdout 早停、选轮数或调参，也不据 holdout 表现倒换预先记录的主模型／对照角色。
+The table lists epoch counts calculated under that rule. E10 primary and E07 control refits are complete, and **fixed-holdout evaluation is complete with both results fully reported**. Both used 3,968 MILK development cases plus 20,279 ISIC training samples, initialized from ImageNet V2 and recomputed class weights on the full training side; E10 also refitted metadata statistics. `src/infer.py` rejects ordinary fold checkpoints and incomplete refit checkpoints for fixed-holdout prediction. For these two models, holdout was not used for early stopping, epoch selection, hyperparameter tuning, or swapping the recorded primary/control roles.
 
-30 日 E03～E09 全部 35 折完成并早停，70 个 checkpoint 和 35 个完整验证折重推理通过，最大概率绝对差为 0。指标见 [十一组结果摘要](../reports/experiments/20261031_e10/SUMMARY.md)，数据边界见 [数据协议](data_protocol.md)。
+All 35 E03–E09 folds completed with early stopping on October 30. All 70 checkpoints and 35 full validation-fold inference replays passed, with maximum absolute probability difference 0. See the [eleven-configuration summary](../reports/experiments/20261031_e10/SUMMARY.md) and [data protocol](data_protocol.md).
 
-31 日 E10 五折也全部早停，10 个 checkpoint、5 个完整验证折重推理通过，最大概率绝对差为 0。两组 refit 使用各自匹配 CV 来源的冻结源码；本公开交付的完整源码指纹不能替代历史训练指纹。CV 优势不等于统计显著或保证 holdout 提升；固定 holdout 存在历史使用，不能称为整个项目从未见过的外部盲测。
+All five E10 folds also stopped early on October 31. Ten checkpoints and five full validation-fold replays passed, with maximum absolute probability difference 0. Each refit used frozen source matching its CV provenance; the complete public-tree fingerprint cannot replace the historical training fingerprint. A CV advantage neither establishes statistical significance nor guarantees better holdout performance. The fixed holdout has historical exposure and is not an external blind test never previously used by the project.

@@ -18,5 +18,4 @@ statistical significance claim.
 
 CV results are reported [separately](../../experiments/20261031_e10/SUMMARY.md).
 E10's configuration and registration are integrated. The
-[refit summary](../../refit/20261031_e10_e07_v1/README.md) records both completed models;
-[contributions](../../../docs/contributions.md) records integration validation.
+[refit summary](../../refit/20261031_e10_e07_v1/README.md) records both completed models.

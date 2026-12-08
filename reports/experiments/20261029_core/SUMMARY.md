@@ -1,23 +1,23 @@
-# 2026-10-29 核心 ResNet 五折结果
+# 2026-10-29 core ResNet five-fold results
 
-E00、E01、E02 各五折均已完成。三个实验使用相同的 3,968 例 MILK 开发病例、冻结分折和 ImageNet V2 初始化；每折独立训练。固定 holdout 未评估，ISIC 未进入核心训练。
+E00, E01, and E02 each completed five folds. All three use the same 3,968 MILK development cases, frozen folds, and ImageNet V2 initialization, with independent training per fold. At this stage, the fixed holdout had not been evaluated, and ISIC did not enter core training.
 
-| 实验 | 输入 | 五折 Macro F1 均值 ± 样本标准差 | pooled OOF Macro F1 | 预定 refit epoch |
+| Experiment | Input | Five-fold Macro F1 mean ± sample SD | Pooled OOF Macro F1 | Prescribed refit epochs |
 |---|---|---:|---:|---:|
-| E00 | 皮肤镜 | 48.07% ± 4.23 个百分点 | 48.81% | 39 |
-| E01 | 临床照片 | 38.35% ± 3.81 个百分点 | 39.23% | 32 |
-| E02 | 皮肤镜＋临床简单融合 | 49.63% ± 2.39 个百分点 | 49.93% | 20 |
+| E00 | Dermoscopy | 48.07% ± 4.23 pp | 48.81% | 39 |
+| E01 | Clinical photographs | 38.35% ± 3.81 pp | 39.23% | 32 |
+| E02 | Simple dermoscopic + clinical fusion | 49.63% ± 2.39 pp | 49.93% | 20 |
 
-完整精度见 [summary_metrics.csv](summary_metrics.csv)，各折轮数和指标见 [fold_metrics.csv](fold_metrics.csv)，设置及来源哈希见 [public_summary.json](public_summary.json)。
+Full-precision values are in [summary_metrics.csv](summary_metrics.csv), fold epochs and metrics in [fold_metrics.csv](fold_metrics.csv), and settings/source hashes in [public_summary.json](public_summary.json).
 
-![五折均值、样本标准差与 pooled OOF](summary_comparison.png)
+![Five-fold means, sample SDs, and pooled OOF scores](summary_comparison.png)
 
-E02 五折均值比 E00 高约 1.56 个百分点，E01 较低。这是本协议下的描述性比较，尚未做显著性检验。验证折参与选择最佳 epoch，因此这些是开发选模估计，不是最终 holdout 成绩。
+E02's mean is approximately 1.56 percentage points above E00's; E01 is lower. This is a descriptive comparison under this protocol, without a significance test. Validation folds selected best epochs, so these are development-selection estimates, not final holdout results.
 
-每折最多 100 epoch，按验证 Macro F1 严格改善保存最佳，同分保留较早 epoch，patience 15。E00 fold 0 达到 100 轮，其余 14 折早停；三组 OOF 均覆盖每个开发病例恰好一次。
+Each fold ran for at most 100 epochs, saving the best model on strict validation Macro F1 improvement, retaining the earlier epoch on ties, and using patience 15. E00 fold 0 reached 100 epochs; the other 14 folds stopped early. Each OOF set covers every development case exactly once.
 
-H100 MIG 1g.10gb、batch 32、4 workers、最多两折并发。从第一折启动到汇总完成共 **51 分 44 秒**，含调度间隔和汇总；15 个任务累计分片占用 **1 小时 29 分 35 秒**。这是本次实测，不能保证后续耗时相同。
+Runs used H100 MIG 1g.10gb, batch size 32, 4 workers, and at most two concurrent folds. The interval from the first fold's start to completed summaries was **51 min 44 s**, including scheduling gaps and summarization. The 15 tasks consumed **1 h 29 min 35 s** of cumulative slice time. These are measured durations for this run, not guarantees for later runs.
 
-最终验收核对 30 个 checkpoint，并用 15 个最佳模型重推理验证折；最大概率绝对差为 0，保持原 `rtol=1e-4, atol=1e-5` 检查。训练基于 `c8796f8` 加 cuDNN 调整，实际来源以 JSON 中源码指纹为准；后来的交付提交号不替代训练指纹。
+Final acceptance checked 30 checkpoints and replayed the 15 best models over their validation folds. The maximum absolute probability difference was 0 under the unchanged `rtol=1e-4, atol=1e-5` check. Training used `c8796f8` plus the cuDNN adjustment; the JSON source fingerprint identifies the actual source, and later delivery commits do not replace it.
 
-E03～E09、refit 和 holdout 仍未执行。上表 refit epoch 是预先规定的五折最佳 epoch 中位数，不表示已运行。没有患者 ID，不能宣称患者级隔离；固定 holdout 不是项目历史上从未使用过的外部盲测。
+At this October 29 snapshot, E03–E09, refit, and holdout had not yet run. The table's refit epoch counts are the predefined medians of the five best epochs, not evidence of completed refit. Patient IDs are unavailable, so patient-level separation cannot be claimed. The fixed holdout is not an external blind test never used in the project's history.

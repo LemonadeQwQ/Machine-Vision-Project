@@ -1,43 +1,29 @@
-# E10 主模型与 E07 对照的最终 refit
+# Final refits for E10 primary and E07 control
 
-两组于 2026-10-31 完成训练并通过四个最终 checkpoint 的 CPU 内容核对和严格加载。
-随后在同一固定 1,037 例 holdout 上完成评估，结果见 [最终报告](../../holdout/20261031_holdout_e10_e07_v1/SUMMARY.md)。
+Both models completed training on 2026-10-31 and passed CPU content checks and strict loading of all four final checkpoints. They subsequently completed evaluation on the same fixed 1,037-case holdout; see the [final report](../../holdout/20261031_holdout_e10_e07_v1/SUMMARY.md).
 
-| 模型 | 角色 | 五折最佳 epoch | 固定 refit 轮数 | 训练记录 | 验证记录 | 作业耗时 |
+| Model | Role | Five best CV epochs | Fixed refit epochs | Training records | Validation records | Job duration |
 |---|---|---|---:|---:|---:|---|
-| E10 | 主模型 | 9、51、21、10、13 | 13 | 24,247 | 0 | 16 分 29 秒 |
-| E07 | 对照 | 48、14、40、9、14 | 14 | 24,247 | 0 | 17 分 35 秒 |
+| E10 | Primary | 9, 51, 21, 10, 13 | 13 | 24,247 | 0 | 16 min 29 s |
+| E07 | Control | 48, 14, 40, 9, 14 | 14 | 24,247 | 0 | 17 min 35 s |
 
-轮数取各自五折最佳 epoch 的中位数。两组从 ImageNet V2 独立初始化模型和优化器，
-不从 CV checkpoint 续训；使用全部 3,968 个 MILK 开发病例＋20,279 张 ISIC 训练图。
-类别权重按完整训练侧重算，E10 另在完整训练侧重新拟合 28 维元数据编码，E07 不使用元数据。
-不做验证早停，也不使用 holdout 选轮数。主模型／对照角色在最终评估前固定。
+Each epoch count is the median of that model's five best CV epochs. Both independently initialized their models and optimizers from ImageNet V2 rather than continuing a CV checkpoint, and used all 3,968 MILK development cases plus 20,279 ISIC training images. Class weights were recalculated on the full training side. E10 also refitted its 28-dimensional metadata encoding on that side; E07 does not use metadata. Neither used validation early stopping or holdout-based epoch selection. Primary/control roles were fixed before final evaluation.
 
-每组 H100 MIG 1g.10gb、4 CPU、24G 主机内存，batch 32、4 workers、BF16、
-channels_last、TF32；cuDNN benchmark=False、deterministic=True。时间包含数据暂存与保存开销。
+Each job used H100 MIG 1g.10gb, 4 CPUs, 24G host memory, batch size 32, 4 workers, BF16, channels_last, and TF32, with cuDNN benchmark=False and deterministic=True. Durations include data staging and saving overhead.
 
-## 已完成的 checkpoint 核对
+## Completed checkpoint checks
 
-四个 best／last 文件均可安全读取并严格加载，`refit_complete=true`、epoch 为 13／14。
-每组 best／last 的最终模型参数一致；冻结参数与 ImageNet 一致，layer4 已更新，模型和
-优化器状态有限。完整训练侧类别权重、E10 元数据、逐轮记录与采样／优化步数均已核对。
-这项 CPU 核对与后续实际 holdout 推理分别记录，不是再次训练。
+All four best/last files passed safe reading and strict loading, with `refit_complete=true` and epoch 13/14. Each model's best/last final parameters are identical. Frozen parameters match ImageNet initialization, layer4 has changed, and model/optimizer states are finite. Full-training-side class weights, E10 metadata, epoch records, and sampling/optimization step counts were verified. These CPU checks are recorded separately from the subsequent actual holdout inference and did not retrain the models.
 
-E10 实际源码指纹为 `a8a74758b6f29c9c78ab838c7b3f8d7d565fdaf4674f9f90830463a8888d1e9d`；
-E07 为 `72fd7a2d357c352eb45ca889dabed4d8cf86057112308693a19399d7bc24d19a`。
-这些标识原训练快照，不能替换成较晚公开提交的源码指纹。
+E10's actual source fingerprint is `a8a74758b6f29c9c78ab838c7b3f8d7d565fdaf4674f9f90830463a8888d1e9d`; E07's is `72fd7a2d357c352eb45ca889dabed4d8cf86057112308693a19399d7bc24d19a`. These identify the original training snapshots and cannot be replaced by a later public commit's source fingerprint.
 
-## 聚合训练诊断与最终结果
+## Aggregate training diagnostics and final results
 
-[summary.csv](summary.csv) 保留两组完成状态、轮数、人口和末轮在线训练诊断。
-`online_train_*` 是训练更新过程中累计的分数，不能当作独立测试成绩。
-本公开摘要按最终状态记 `holdout_evaluated=True`，不是未经修改的训练时原始回执。
+[summary.csv](summary.csv) retains completion status, epoch counts, populations, and final-epoch online training diagnostics for both models. `online_train_*` scores accumulate during training updates and are not independent test scores. This public summary records the final status as `holdout_evaluated=True`; it is not an unmodified training-time receipt.
 
-| 模型 | 在线训练 Macro F1 | 在线训练 Accuracy | Holdout Macro F1 | Holdout Accuracy |
+| Model | Online training Macro F1 | Online training Accuracy | Holdout Macro F1 | Holdout Accuracy |
 |---|---:|---:|---:|---:|
 | E10 | 86.61% | 85.96% | 56.62% | 70.49% |
 | E07 | 85.77% | 85.08% | 53.28% | 70.01% |
 
-公开目录只包含聚合摘要，不包含完整权重、内部部署路径、逐病例输入／输出或完整日志。
-固定 holdout 有历史使用，不能称从未见过的外部盲测；比较差值不构成统计显著性结论。
-复现接口见 [训练说明](../../../docs/training.md)，数据限制见 [数据协议](../../../docs/data_protocol.md)。
+The public directory contains aggregate summaries only, without complete weights, internal deployment paths, case-level inputs/outputs, or full logs. The fixed holdout has historical exposure and is not an unseen external blind test. Descriptive differences do not establish statistical significance. See the [training guide](../../../docs/training.md) for reproduction interfaces and the [data protocol](../../../docs/data_protocol.md) for data limitations.

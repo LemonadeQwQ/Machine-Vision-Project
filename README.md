@@ -210,6 +210,4 @@ are listed in the reproduction guide.
 
 ## Contributors
 
-Baijun Wang, Xurui Zhang, and Chenxi Yu. See the
-[contribution record](docs/contributions.md) for individual responsibilities and
-integration history.
+Baijun Wang, Xurui Zhang, and Chenxi Yu.

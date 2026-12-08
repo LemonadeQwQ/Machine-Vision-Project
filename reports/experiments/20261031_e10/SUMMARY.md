@@ -56,4 +56,3 @@ the original training snapshot.
 
 The integrated public version includes E10's configuration and experiment
 registration, data acceptance and the [refit summary](../../refit/20261031_e10_e07_v1/README.md).
-See the [delivery record](../../../docs/contributions.md) for integration checks.

@@ -1,101 +1,85 @@
-# 九类实验计划
+# Nine-class experiment plan
 
-## 2026-11-22 完整 refit 与停止轮数对照已完成
+## 2026-11-22: Full refit and stopping-epoch comparison completed
 
-E14-GPM 原正式 46 轮 refit 已完成，九类 holdout Macro F1 为 53.75%。后续探索先检查 15、28、46 轮，再按新网格 1、5、10、15、20、25、30、35、46 从官方预训练跑一条完整训练轨迹。每档 checkpoint、同一 1,037 例评估及配对指标独立复核均通过。
+The original formal 46-epoch E14-GPM refit completed with nine-class holdout Macro F1 of 53.75%. Later exploration first examined epochs 15, 28, and 46, then ran a new complete trajectory from official pretrained initialization with snapshots at epochs 1, 5, 10, 15, 20, 25, 30, 35, and 46. Every snapshot, evaluation on the same 1,037 cases, and independent verification of paired metrics passed.
 
-最终交付采用第 35 轮，Macro F1 为 58.68%，准确率为 75.12%，正确 779 例。停止轮数选择使用了固定 holdout 的探索结果。训练输入为 3,968 MILK 开发病例与 20,279 ISIC 样本，数据顺序和全部训练设置对齐原正式 refit。详情见 [最终结果](../reports/experiments/20261122_e14_gpm_final/SUMMARY.md) 和 [模型选择](model_selection.md)。
+The final delivery uses epoch 35, with 58.68% Macro F1, 75.12% accuracy, and 779 correct cases. Stopping-epoch selection used exploratory results on the fixed holdout. Training used 3,968 MILK development cases and 20,279 ISIC samples, with data order and all training settings aligned to the original formal refit. See the [final results](../reports/experiments/20261122_e14_gpm_final/SUMMARY.md) and [model selection](model_selection.md).
 
-更新日期：2026-11-16。E11～E14 的 A／B／C 公开实现已整合，包含数据协议、模型／配置、检查测试及 E11–E14 聚合成绩。
-下列已完成记录属于 E00～E10：共 55 折、110 个 checkpoint 审计及 55 个最佳模型
-完整验证折重推理均完成，最大概率绝对差为 0。E10 主模型／E07 对照分别完成 13／14 轮
-refit，并完成同一 1,037 例 holdout。见 [十一组 CV](../reports/experiments/20261031_e10/SUMMARY.md)
-和 [最终评估](../reports/holdout/20261031_holdout_e10_e07_v1/SUMMARY.md)。
+## 2026-11-16 integrated experimental plan
 
-11 月 9 日公开基线已整合 A 的最终数据说明、B 的 E10 配置／注册及 refit 公开摘要，以及 C 的结果、
-汇总／绘图、协议测试和公共文档。原提交与作者保留；集成检查见 [贡献说明](contributions.md)。
-既有真实训练和最终推理不因本次合并而重跑。
-PanDerm、MONET、Gate 的记录是历史实验，不填入本轮成绩。
+The A/B/C public implementation for E11–E14 was integrated, including the data protocol, models/configurations, checks/tests, and aggregate E11–E14 scores.
 
-## 输入与比较人群
+The following completion record concerns E00–E10: all 55 folds, audits of 110 checkpoints, and full validation-fold replays of 55 best models completed, with a maximum absolute probability difference of 0. E10 (primary) and E07 (control) completed 13- and 14-epoch refits and evaluation on the same 1,037-case holdout. See [eleven-configuration CV](../reports/experiments/20261031_e10/SUMMARY.md) and [final evaluation](../reports/holdout/20261031_holdout_e10_e07_v1/SUMMARY.md).
 
-- 类别固定为 AKIEC、BCC、BKL、DF、INF、MEL、NV、SCCKA、VASC；映射见 `configs/schema/label_mapping.csv`。
-- MILK 开发集 3,968 个病例，固定 holdout 1,037 个；当前这两部分均有皮肤镜和临床图，E00／E01／E02 使用同一比较人群。
-- ISIC 扩充池 20,279 张，只能进入对应实验的训练侧。ISIC 无临床图，双模态实验用可用性 mask，缺失分支不编码伪图。
-- 开发集按病灶／相似图组分为五折。与 holdout 相似组关联的 182 个开发病例已保守排除；ISIC 的相关组与冲突组也已隔离。候选不等于人工确认重复，原图未删除。
-- 原始表没有患者 ID，不能宣称完成患者级隔离。固定 holdout 继承历史成员，不是整个项目从未使用过的外部盲测。
+The November 9 public baseline integrated A's final data documentation, B's E10 configuration/registration and public refit summary, and C's results, summarization/plotting, protocol tests, and public documentation. Original commits and authors were preserved. This integration did not rerun completed training or final inference. Earlier PanDerm, MONET, and Gate pilot records are historical and are not entered as results for the new comparisons.
 
-## 实验矩阵
+## Inputs and comparison population
 
-E00～E10 的配置和训练入口均已整合。下表描述实际完成的实验设计，全部五折均为 completed。
+- Classes are fixed as AKIEC, BCC, BKL, DF, INF, MEL, NV, SCCKA, VASC; mappings are in `configs/schema/label_mapping.csv`.
+- MILK has 3,968 development cases and a fixed holdout of 1,037. Both sets have dermoscopic and clinical images; E00/E01/E02 compare modalities on identical cases.
+- The ISIC expansion pool has 20,279 images and enters only the training side of designated experiments. ISIC lacks clinical images; paired-view experiments use availability masks and do not encode fabricated images for the missing branch.
+- Development cases are divided into five lesion/similar-image group-aware folds. The 182 development cases associated with holdout similarity groups were conservatively excluded; related and conflicting ISIC groups were also isolated. Candidates are not manually confirmed duplicates, and original images were not deleted.
+- Source tables lack patient IDs, so patient-level separation cannot be claimed. The fixed holdout inherits historical membership and is not an external blind test never used by the project.
 
-| 编号 | 问题与配置 | 对照及主要变化 | 数据与优先级 |
+## Experiment matrix
+
+E00–E10 configurations and training entry points are integrated. This table describes the completed design; all five folds of each configuration are completed.
+
+| ID | Configuration / question | Control and main change | Data and priority |
 |---|---|---|---|
-| E00 | `E00_derm.yaml`，皮肤镜 ResNet-50 | 基准；普通 CE、无元数据、开启增强 | MILK；核心，五折 |
-| E01 | `E01_clinical.yaml`，临床 ResNet-50 | 对 E00 只改变输入模态 | MILK；核心，五折 |
-| E02 | `E02_pair.yaml`，两个独立 ResNet 特征拼接 | 与单模态比较双图融合；参数量也随双骨干增加 | MILK；核心，五折 |
-| E03 | `E03_derm_weighted.yaml` | 对 E00 只增加逆频率加权 CE | MILK；五折已完成 |
-| E04 | `E04_derm_isic.yaml` | 对 E00 只扩充 ISIC 训练样本 | MILK + ISIC；五折已完成 |
-| E05 | `E05_derm_isic_weighted.yaml` | 对 E03 增加 ISIC，或对 E04 增加加权 | MILK + ISIC；五折已完成 |
-| E06 | `E06_pair_weighted.yaml` | 对 E02 只增加加权 CE | MILK；五折已完成 |
-| E07 | `E07_pair_isic_weighted.yaml` | 对 E06 只增加 ISIC；覆盖缺失临床图 | MILK + ISIC；五折已完成 |
-| E08 | `E08_pair_metadata.yaml` | 对 E02 只增加训练折拟合的元数据 | MILK；五折已完成 |
-| E09 | `E09_pair_aug_off.yaml` | 对 E02 只关闭几何增强 | MILK；五折已完成 |
-| E10 | `E10_pair_isic_weighted_metadata.yaml` | 对 E07 只增加元数据；对 E08 同时增加 ISIC 和加权 | MILK + ISIC；五折已完成 |
+| E00 | `E00_derm.yaml`, dermoscopic ResNet-50 | Baseline: ordinary CE, no metadata, augmentation enabled | MILK; core, five folds |
+| E01 | `E01_clinical.yaml`, clinical ResNet-50 | Changes only input modality relative to E00 | MILK; core, five folds |
+| E02 | `E02_pair.yaml`, concatenated features from two independent ResNets | Compares paired fusion with single views; the second backbone also increases parameter count | MILK; core, five folds |
+| E03 | `E03_derm_weighted.yaml` | Adds inverse-frequency weighted CE to E00 | MILK; five folds completed |
+| E04 | `E04_derm_isic.yaml` | Adds only ISIC training samples to E00 | MILK + ISIC; five folds completed |
+| E05 | `E05_derm_isic_weighted.yaml` | Adds ISIC to E03, or weighting to E04 | MILK + ISIC; five folds completed |
+| E06 | `E06_pair_weighted.yaml` | Adds only weighted CE to E02 | MILK; five folds completed |
+| E07 | `E07_pair_isic_weighted.yaml` | Adds only ISIC to E06; handles missing clinical images | MILK + ISIC; five folds completed |
+| E08 | `E08_pair_metadata.yaml` | Adds only training-fold-fitted metadata to E02 | MILK; five folds completed |
+| E09 | `E09_pair_aug_off.yaml` | Disables only geometric augmentation relative to E02 | MILK; five folds completed |
+| E10 | `E10_pair_isic_weighted_metadata.yaml` | Adds only metadata to E07; adds both ISIC and weighting to E08 | MILK + ISIC; five folds completed |
 
-E00～E02 是核心 15 折，E03～E09 是扩展 35 折，E10 是后追加的 5 折。E10 在查看此前十组结果后加入，不宣称训练前注册；历史目录不是必须依次重跑的阶段。
+E00–E02 account for the 15 core folds, E03–E09 for 35 expansion folds, and E10 for 5 later-added folds. E10 was added after inspecting the first ten configurations and was not preregistered. Historical directories are not stages that must be rerun sequentially.
 
-## E11～E13：三个独立增量，公开实现已整合
+## E11–E13: Three independent extensions, integrated publicly
 
-每组以 E10 的双图、ISIC、加权 CE、训练折拟合元数据和增强为共同对照，只增加下表一项。
-沿用九类、3,968 例开发集、1,037 例固定 holdout、20,279 张训练侧 ISIC 与原五折成员。
+Each uses E10's paired views, ISIC, weighted CE, training-fitted metadata, and augmentation as its common control, adding only the component below. The nine classes, 3,968 development cases, 1,037-case fixed holdout, 20,279 training-only ISIC images, and original five-fold membership are retained.
 
-| 编号 | B 交付配置 | 相对 E10 的唯一结构增量 | public 状态 |
+| ID | Configuration delivered by B | Only architectural addition relative to E10 | Public status at this delivery |
 |---|---|---|---|
-| E11 | `E11_pair_gate.yaml` | 两个 ResNet 原始特征增加中性初始化的模态 Gate | 实现已整合；本次C增量公开聚合结果 |
-| E12 | `E12_pair_panderm.yaml` | 皮肤镜骨干替换为 PanDerm_Base，保留临床 ResNet | 实现已整合；本次C增量公开聚合结果 |
-| E13 | `E13_pair_monet.yaml` | 保留双 ResNet，追加冻结 MONET 的四概念投影 | 实现已整合；本次C增量公开聚合结果 |
+| E11 | `E11_pair_gate.yaml` | A neutrally initialized modality Gate on the two raw ResNet feature vectors | Implementation integrated; C's update publishes aggregate results |
+| E12 | `E12_pair_panderm.yaml` | PanDerm_Base replaces the dermoscopic backbone; clinical ResNet retained | Implementation integrated; C's update publishes aggregate results |
+| E13 | `E13_pair_monet.yaml` | Both ResNets retained; projected features from four frozen MONET concepts appended | Implementation integrated; C's update publishes aggregate results |
 
-E11～E13的15折与E14四种组合的20折已完成。E14注册表已接入，收集器为18配置、90个计划位置；planned位置不等于已完成训练。
-不把历史 PanDerm／MONET／Gate 数字写作这三个新配置的结果；本次只公开[聚合CV指标](../reports/experiments/20261115_e11_e14_summary/SUMMARY.md)，不公开逐病例预测。
-完整模型定义、依赖文件、组件指纹及检查方法见 [公开实现契约](e11_e13_implementation.md)。
-E14-GP／GM／PM／GPM四配置及注册表已整合；不得把组合沿用E11／E12／E13身份。
+All 15 E11–E13 folds and 20 folds for the four E14 combinations completed. The E14 registry is integrated, giving the collector 18 configurations and 90 planned slots; a planned slot alone does not mean training completed. Earlier PanDerm/MONET/Gate numbers are not substitutes for these configurations. This delivery published [aggregate CV metrics](../reports/experiments/20261115_e11_e14_summary/SUMMARY.md), without case-level predictions. Full model definitions, dependencies, component fingerprints, and checks are in the [public implementation contract](e11_e13_implementation.md). E14-GP/GM/PM/GPM have separate configurations and registry identities; combinations must not reuse E11/E12/E13 identities.
 
-新组仍以完整五折的未四舍五入平均九类 Macro F1 作开发比较，同时报告样本标准差、
-pooled OOF、参数量和计算成本。元数据词表只在各折训练侧拟合，允许折间维度不同。
-现有 E10／E07 的主模型／对照身份和 holdout 记录保持历史事实，不因新计划改变。
-本分支不提供 E11～E13 refit／holdout 结果；不得用 holdout 调整结构、超参数或选轮数。
+Development comparisons use the unrounded mean nine-class Macro F1 across all five folds, with sample SD, pooled OOF, parameter counts, and compute cost also reported. Metadata vocabularies are fitted only on each fold's training side; dimensions may differ across folds. E10/E07's primary/control roles and completed holdout results remain historical facts. This stage did not provide E11–E13 refit/holdout results; its formal plan prohibited using holdout to tune architecture, hyperparameters, or stopping epochs.
 
-## E00～E10 已执行的固定训练与选模规则
+## Fixed training and selection rules used for E00–E10
 
-每折从 ImageNet V2 独立初始化模型和优化器，配置种子为 42。训练 layer4 和新分类头，其余骨干参数冻结，全部骨干 BatchNorm 运行统计固定。输入 224×224，保持比例补边；训练双图共享几何增强，验证不做随机增强。
+Each fold independently initializes its model from ImageNet V2 and creates a new optimizer, with seed 42. Layer4 and the new classifier head are trainable; remaining backbone parameters and all backbone BatchNorm running statistics are frozen. Inputs are 224×224 with aspect-ratio-preserving padding. Paired training views share geometric augmentation; validation has no random augmentation.
 
-AdamW 骨干学习率 1e-5、头部 1e-4、weight decay 1e-4；每折最多 100 epoch。以折验证 Macro F1 选最佳模型，同分保留较早 epoch，连续 15 轮不提升则停止。核心实验采用普通 CE。加权实验仅根据该折训练样本计算 `(1/n_c) / mean(1/n_c)`。
+AdamW uses backbone learning rate 1e-5, head learning rate 1e-4, and weight decay 1e-4. Each fold runs for at most 100 epochs. Validation Macro F1 selects the best model, ties retain the earlier epoch, and 15 epochs without improvement trigger early stopping. Core experiments use ordinary CE. Weighted experiments calculate `(1/n_c) / mean(1/n_c)` using that fold's training samples only.
 
-本次实际训练使用 batch 32、4 workers、BF16、channels_last、TF32、H100 MIG 1g.10gb，最多两折并发；cuDNN 为 benchmark=False、deterministic=True。这些设置已在 Nibi 真实输入上检查并用于本轮正式实验，不能在同一五折中途混用配置。可公开的设置、源码／清单／预训练权重哈希和验收摘要见 [public_summary.json](../reports/experiments/20261031_e10/public_summary.json)。B 的 cuDNN 修复已接入；本段描述实际训练快照，公开版特有适配不改变原始来源记录。
+Actual training used batch size 32, 4 workers, BF16, channels_last, TF32, H100 MIG 1g.10gb, and at most two concurrent folds, with cuDNN benchmark=False and deterministic=True. These settings were checked on real Nibi inputs and frozen for the formal experiments; configurations must not be mixed midway through a five-fold run. Public settings, source/manifest/pretrained-weight hashes, and acceptance summaries are in [public_summary.json](../reports/experiments/20261031_e10/public_summary.json). B's cuDNN fix is integrated; this paragraph describes the actual training snapshot, whose provenance is not changed by public-specific adaptations.
 
-## 指标、CV 与最终 refit
+## Metrics, CV, and formal final refit
 
-主要指标为固定九类 Macro F1；同时导出 Accuracy、每类 precision／recall／F1／support 和混淆矩阵。预测 CSV 按 `sample_id` 与类别名对齐。没有 support 的类别也保留在九类平均中。
+The primary metric is fixed-nine-class Macro F1. Outputs also include Accuracy, per-class precision/recall/F1/support, and confusion matrices. Prediction CSVs align by `sample_id` and class names. Classes with zero support remain in the nine-class average.
 
-五折分别报告最佳 epoch 及指标，再报告五折平均值、样本标准差和 pooled OOF；后者由每个开发病例恰好一次的折外预测计算。CV 用于开发选模，不能作为独立最终测试。
+Best epochs and metrics are reported per fold, followed by the five-fold mean, sample SD, and pooled OOF. The latter is calculated from exactly one out-of-fold prediction per development case. CV supports development selection, not independent final testing.
 
-最终 refit 的 epoch 数为五折最佳 epoch 的中位数，在完整开发集训练；对应扩充实验才加入 ISIC。完成 refit 后才评估固定 holdout，不能用 holdout 调参或选轮数。真实结果只在完成相应阶段后填入结果表；人工 smoke 始终单独标注。
+Under the formal protocol, refit uses the median of the five best epochs and trains on the complete development set, adding ISIC only for designated expansion experiments. The fixed holdout is evaluated after refit and is not used to tune parameters or choose epochs. Results are entered only after the relevant stage completes; synthetic smoke checks are always labeled separately. The later exploratory stopping-epoch selection is recorded at the top of this document.
 
-## 已确定的选择与后续交付
+## E10/E07 selection and subsequent delivery record
 
-小组按五折平均九类 Macro F1 选择 E10 为主模型，并保留 E07 为对照，角色在最终评估前确定。
-两组独立 refit 时各使用 24,247 条训练样本，按完整训练侧重新计算类别权重，E10 重新拟合
-元数据编码器；holdout 推理复用训练侧统计。当前 holdout Macro F1 为 56.62%／53.28%，
-Accuracy 为 70.49%／70.01%，完整报告两者，不按 holdout 再调参或换角色。
+The group selected E10 as primary by five-fold mean nine-class Macro F1 and retained E07 as control; roles were fixed before final evaluation. Both independent refits used 24,247 training samples and recalculated class weights on the full training side. E10 also refitted its metadata encoder; holdout inference reused training-side statistics. Holdout Macro F1 was 56.62%/53.28% and Accuracy was 70.49%/70.01%. Both results were reported without further holdout tuning or role changes.
 
-E00～E10 的 A／B／C 代码与聚合结果已整合。组员实际复核、方法／报告与完整复现资料、
-发布说明及最终标签；这些不能因为实验结束而标记为全部完成。
-[训练说明](training.md)、[选模说明](model_selection.md) 已更新为当前状态，
-本轮进度见 [贡献说明](contributions.md)。
+E00–E10 A/B/C code and aggregate results were integrated. At that stage, members' manual review, methods/report preparation, complete reproduction materials, release notes, and the final tag remained separate delivery responsibilities; experimental completion alone did not establish their completion. The [training guide](training.md) and [selection record](model_selection.md) were updated to reflect the recorded status.
 
-## E14 组合与 A/B/C 整合
+## E14 combinations and A/B/C integration record
 
-四组合分别启用 Gate+PanDerm、Gate+MONET、PanDerm+MONET、三者全部，均沿用同一冻结数据／训练协议并完成五折。公开依赖、测试边界见[两两组合](e14_pairs_implementation.md)和[三者组合](e14_gpm_implementation.md)。以八候选未四舍五入的平均Macro F1选择GPM，固定46轮refit；最后保存观测仍排队，未确认实际开始，本轮无新holdout评估。旧E10/E07角色与已完成结果是历史事实。
+The four combinations enable Gate+PanDerm, Gate+MONET, PanDerm+MONET, or all three. They share the frozen data/training protocol and each completed five folds. Public dependencies and test scope are described in the [pairwise contract](e14_pairs_implementation.md) and [three-component contract](e14_gpm_implementation.md). GPM was selected from eight candidates by unrounded mean Macro F1, with a fixed 46-epoch refit. In the last saved observation for this integration stage, refit was still queued, its start was unconfirmed, and no new holdout evaluation was included. The later completion is recorded in the November 22 section above. E10/E07's roles and completed results remain historical facts.
 
-本次已整合 A 的输入协议、B 的模型／配置及 C 的检查、测试、方法说明与聚合结果。验证以当前整合候选为准，自动检查不代替组员本人复核。新35折的精简验收未包括全部正式checkpoint重载／重推理，结果解释保留此限制。
+The integration combined A's input protocol, B's models/configurations, and C's checks, tests, methods documentation, and aggregate results. Validation refers to the actual integrated candidate; automated checks do not replace team members' manual review. The abbreviated acceptance of the 35 new folds did not include reloading every formal checkpoint or replaying every validation fold; interpretation retains that limitation.

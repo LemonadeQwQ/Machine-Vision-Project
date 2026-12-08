@@ -1,20 +1,16 @@
-# ResNet 九类训练协议
+# Nine-class ResNet training protocol
 
-完整公开复现步骤见 [报告复现指南](reproducibility.md)，包括原始数据清单生成、
-MONET 固定资产准备、停止轮次快照和探索性评估入口。
-[模型 Release](https://github.com/LemonadeQwQ/Machine-Vision-Project/releases/tag/gpm-epoch35-20261122)
-提供 epoch-35 权重和原始 GPM 训练源码；文件身份见
-[selected_model.json](../reports/experiments/20261122_e14_gpm_final/selected_model.json)。
+The [report reproduction guide](reproducibility.md) provides the complete public workflow, including original-data inventories, pinned MONET assets, stopping-epoch snapshots, and exploratory evaluation. The [model Release](https://github.com/LemonadeQwQ/Machine-Vision-Project/releases/tag/gpm-epoch35-20261122) contains the epoch-35 weights and original GPM training source; file identities are recorded in [selected_model.json](../reports/experiments/20261122_e14_gpm_final/selected_model.json).
 
-## 2026-11-22 E14-GPM 第 35 轮最终模型
+## 2026-11-22: Final E14-GPM epoch-35 model
 
-最终模型来自官方预训练独立初始化的一条 46 轮 refit 轨迹，训练池为 24,247 条目，seed 42、batch 32、4 workers、224 像素，沿用已冻结的增强、加权 CE、AdamW、BF16、TF32 和 channels_last 配置。训练中保存 1、5、10、15、20、25、30、35、46 轮独立快照。
+The final model comes from a 46-epoch refit trajectory independently initialized from official pretrained weights. It uses 24,247 training records, seed 42, batch size 32, 4 workers, and 224-pixel inputs, retaining the frozen augmentation, weighted CE, AdamW, BF16, TF32, and channels_last settings. Separate snapshots were saved at epochs 1, 5, 10, 15, 20, 25, 30, 35, and 46.
 
-最终交付选择第 35 轮，holdout Macro F1 为 58.68%、准确率为 75.12%，选择过程见 [模型选择](model_selection.md)。检查点中 epoch=35、best_epoch=35、refit_complete=false，原轨迹 max_epochs=46。真实检查点内容与独立验收摘要共同标识该模型。
+Epoch 35 was selected for final delivery, achieving 58.68% holdout Macro F1 and 75.12% accuracy; see [model selection](model_selection.md). The checkpoint retains epoch=35, best_epoch=35, refit_complete=false, and trajectory max_epochs=46. Its actual contents and independent acceptance summary jointly identify the model.
 
-### 恢复模型
+### Restore the model
 
-第 35 轮 checkpoint 包含训练后的 ResNet、PanDerm、Gate 和分类器状态，冻结 MONET 的视觉编码器及投影权重从固定官方资产加载。MONET revision 为 `1d1efd0b8d61bde82cde22d2e93c28d73441f29e`。软件依赖版本按对应冻结实验环境准备，资产位置由使用者提供。
+The epoch-35 checkpoint contains trained ResNet, PanDerm, Gate, and classifier states. Frozen MONET visual-encoder and projection weights are loaded from pinned official assets at revision `1d1efd0b8d61bde82cde22d2e93c28d73441f29e`. Prepare dependencies matching the frozen experiment environment and supply your own asset paths.
 
 ```python
 from pathlib import Path
@@ -36,48 +32,39 @@ restore_model(model, checkpoint["model"], checkpoint["config"])
 model.eval()
 ```
 
-推理输入沿用冻结的 EXIF、RGB、缩放补边、归一化、元数据编码、模态 mask 和九类顺序。图片根目录按实际输入指定。固定 holdout 的第 35 轮重评估使用保留真实身份的探索性入口，正式 `src.infer` 入口按 `refit_complete` 检查。完整聚合结果见 [最终结果](../reports/experiments/20261122_e14_gpm_final/SUMMARY.md)。
+Inference retains the frozen EXIF handling, RGB conversion, resizing/padding, normalization, metadata encoding, modality masks, and nine-class order. Specify the actual image root. Re-evaluation of epoch 35 on the fixed holdout uses the exploratory entry point that preserves its identity; the formal `src.infer` entry checks `refit_complete`. Complete aggregate results are in the [final summary](../reports/experiments/20261122_e14_gpm_final/SUMMARY.md).
 
-E00～E10 共 55 折已完成，各组 OOF 覆盖同一 3,968 例。E10 主模型／E07 对照分别完成
-13／14 轮 refit 和同一 1,037 例固定 holdout 评估。见 [CV 汇总](../reports/experiments/20261031_e10/SUMMARY.md)、
-[refit 记录](../reports/refit/20261031_e10_e07_v1/README.md) 和 [最终结果](../reports/holdout/20261031_holdout_e10_e07_v1/SUMMARY.md)。
-以下是复现入口，已有实验不需要重跑；复现时使用新的输出目录。
+All 55 E00–E10 folds are complete, with each OOF set covering the same 3,968 cases. E10 primary and E07 control completed 13/14-epoch refits and evaluation on the same fixed 1,037-case holdout. See the [CV summary](../reports/experiments/20261031_e10/SUMMARY.md), [refit record](../reports/refit/20261031_e10_e07_v1/README.md), and [final results](../reports/holdout/20261031_holdout_e10_e07_v1/SUMMARY.md). The following commands are reproduction entry points; completed experiments do not need to be rerun. Use new output directories when reproducing them.
 
-## 模型和实验
+## Models and experiments
 
-| 配置 | 模态 | 加权 CE | ISIC 扩充 | 元数据 | 几何增强 |
+| Configuration | Modality | Weighted CE | ISIC expansion | Metadata | Geometric augmentation |
 |---|---|---|---|---|---|
-| E00 | 皮肤镜 | 否 | 否 | 否 | 是 |
-| E01 | 临床 | 否 | 否 | 否 | 是 |
-| E02 | 双图 | 否 | 否 | 否 | 是 |
-| E03 | 皮肤镜 | 是 | 否 | 否 | 是 |
-| E04 | 皮肤镜 | 否 | 是 | 否 | 是 |
-| E05 | 皮肤镜 | 是 | 是 | 否 | 是 |
-| E06 | 双图 | 是 | 否 | 否 | 是 |
-| E07 | 双图 | 是 | 是 | 否 | 是 |
-| E08 | 双图 | 否 | 否 | 是 | 是 |
-| E09 | 双图 | 否 | 否 | 否 | 否 |
-| E10 | 双图 | 是 | 是 | 是 | 是 |
+| E00 | Dermoscopy | No | No | No | Yes |
+| E01 | Clinical | No | No | No | Yes |
+| E02 | Paired views | No | No | No | Yes |
+| E03 | Dermoscopy | Yes | No | No | Yes |
+| E04 | Dermoscopy | No | Yes | No | Yes |
+| E05 | Dermoscopy | Yes | Yes | No | Yes |
+| E06 | Paired views | Yes | No | No | Yes |
+| E07 | Paired views | Yes | Yes | No | Yes |
+| E08 | Paired views | No | No | Yes | Yes |
+| E09 | Paired views | No | No | No | No |
+| E10 | Paired views | Yes | Yes | Yes | Yes |
 
-E00～E02 为核心 15 折，E03～E09 为扩展 35 折，E10 为后追加的 5 折，均已完成。每折均重新加载相同 ImageNet V2 初始化、独立模型／优化器／训练侧元数据和权重统计。双分支参数不共享，2048 维特征拼接与可用性 mask 后进入 512 维分类头；没有门控、辅助头或辅助损失。单模态具有同样的 512 维头结构。仅 layer4 和新头可训练，骨干全部 BN 的运行统计固定，layer4 BN 仿射参数可学习。
+E00–E02 comprise 15 core folds, E03–E09 comprise 35 expansion folds, and E10 adds 5 later folds; all are complete. Each fold reloads the same ImageNet V2 initialization and creates an independent model, optimizer, training-fitted metadata, and class-weight statistics. The two branches do not share parameters. Their 2048-dimensional features are concatenated with availability masks and passed to a 512-unit classifier head, without a Gate, auxiliary head, or auxiliary loss. Single-view models use the same 512-unit head structure. Only layer4 and the new head are trainable; all backbone BN running statistics are fixed, while layer4 BN affine parameters remain trainable.
 
-图像 EXIF 校正后转 RGB，等比例缩放补黑边至 224×224；训练随机水平／垂直翻转、±20° 旋转，两模态用相同随机参数；验证无随机增强。旋转不扩展画布，角落内容可能被裁去，E09 关闭上述几何增强。归一化采用 ImageNet RGB 均值／标准差。
+Images undergo EXIF correction and RGB conversion, then aspect-ratio-preserving resizing with black padding to 224×224. Training applies random horizontal/vertical flips and ±20° rotation, sharing random parameters across views; validation has no random augmentation. Rotation does not expand the canvas and may crop corner content. E09 disables these geometric augmentations. Normalization uses ImageNet RGB means and standard deviations.
 
-AdamW：骨干学习率 1e-5、分类头 1e-4、weight decay 1e-4、梯度范数上限 5。默认 batch 32、BF16、channels_last、TF32、4 个 worker、每 worker 预取 2 个 batch。每折上限 100 epoch，验证 Macro F1 连续 15 轮不提升则停止；相同分数保留较早 epoch。加权实验使用训练折 `w=(1/n)/mean(1/n)`，零计数拒绝。全部配置在 `configs/experiments/`。本轮正式运行已验证并冻结 batch 32、4 workers、BF16、channels_last、TF32；使用 H100 MIG 1g.10gb、4 CPU、24G 主机内存，最多两折并发。cuDNN 使用 `benchmark=False, deterministic=True`；保持原预测读回容差 `rtol=1e-4, atol=1e-5`。
+AdamW uses backbone learning rate 1e-5, classifier learning rate 1e-4, weight decay 1e-4, and gradient-norm limit 5. Defaults are batch size 32, BF16, channels_last, TF32, 4 workers, and 2 prefetched batches per worker. Each fold runs for at most 100 epochs and stops after 15 epochs without improvement in validation Macro F1; ties retain the earlier epoch. Weighted experiments use training-fold `w=(1/n)/mean(1/n)` and reject zero class counts. Configurations are in `configs/experiments/`. The formal E00–E10 runs validated and froze batch size 32, 4 workers, BF16, channels_last, and TF32, using H100 MIG 1g.10gb, 4 CPUs, 24G host memory, and at most two concurrent folds. cuDNN uses `benchmark=False, deterministic=True`; prediction-reload tolerances remain `rtol=1e-4, atol=1e-5`.
 
+E10 enables metadata on top of E07's data and loss settings without inheriting E07's checkpoint. Age, sex, site, and skin tone follow E08's encoding approach, but each fold fits age statistics and vocabularies on its own MILK training side plus ISIC; it does not copy E08's encoder. ISIC lacks clinical images and skin tone, so masks are retained. Validation always contains MILK only. See the [metadata documentation](metadata_inventory.md).
 
-E10 在 E07 的数据和损失设置上启用元数据，不继承 E07 checkpoint。年龄、性别、部位、
-肤色四个字段沿用 E08 的处理方式，但各折分别用 MILK 训练侧＋ISIC 拟合年龄统计和词表，
-不复制 E08 编码器。ISIC 无临床图和肤色，保留 mask；验证集始终只含 MILK。
-见 [元数据说明](metadata_inventory.md)。
+## Runtime environment and inputs
 
-## 运行环境和输入
+Training requires matching PyTorch/torchvision versions and `requirements-train.txt`. GPU allocation, environment deployment, and cluster scheduling are maintained in the internal execution environment. The repository provides general Python interfaces; the original E00–E10 delivery did not include images, weights, full case-level manifests, or deployment scripts. See the [data protocol](data_protocol.md) for official data preparation and version verification.
 
-训练需要匹配的 PyTorch／torchvision 及 `requirements-train.txt`。GPU 申请、环境部署和
-集群调度由内部运行环境维护。本仓库提供通用 Python 接口；不包含原图、权重、逐病例清单
-或部署脚本。官方数据准备和版本核对见 [数据协议](data_protocol.md)。
-
-以下 Bash 变量为用户自己的路径占位符：
+The following Bash variables are placeholders for your own paths:
 
 ```bash
 PROJECT_ROOT=/path/to/Vision_Project
@@ -88,31 +75,24 @@ RUN_ROOT=/path/to/results/resnet9_new_run
 cd "$PROJECT_ROOT"
 ```
 
-配置默认使用仓库中的 `DATA/manifests`，原图目录可通过 `--data-root` 指定。
-预训练权重必须匹配 `configs/schema/pretrained_weights.json`；逐病例清单和图像需由使用者
-按官方来源准备，不可用公开聚合表代替。已完成的真实 GPU 短检、恢复及 checkpoint 重推理
-属于原运行验收；更换硬件或数据的复现应自行核对条件，不在同一五折中途混用设置。
+Configurations default to `DATA/manifests` in the repository; specify the image root with `--data-root`. Pretrained weights must match `configs/schema/pretrained_weights.json`. Full case-level manifests and images must be prepared from official sources; public aggregate tables cannot replace them. Completed real-GPU smoke checks, resume checks, and checkpoint inference replays belong to the original run acceptance. Reproduction on different hardware or data requires checking those conditions; settings must not be mixed within one five-fold run.
 
-## 独立五折和恢复
+## Independent folds and resume
 
-在具有相应数据与 GPU 的环境运行：
+Run in an environment with the required data and GPU:
 
 ```bash
 python -m src.cross_validate --config configs/experiments/E10_pair_isic_weighted_metadata.yaml   --data-root "$DATA_ROOT" --weights "$WEIGHTS" --output "$RUN_ROOT/E10"
 python -m src.cross_validate --config configs/experiments/E07_pair_isic_weighted.yaml   --data-root "$DATA_ROOT" --weights "$WEIGHTS" --output "$RUN_ROOT/E07"
 ```
 
-每个命令顺序执行五折；独立单折入口是 `src.experiment --config CONFIG --fold FOLD --output OUTPUT`。
-只检查单折输入可给该入口传 `--preflight-only`。已有结果不会被静默跳过；更换设置须新建运行。
+Each command runs five folds sequentially. The single-fold entry is `src.experiment --config CONFIG --fold FOLD --output OUTPUT`. Add `--preflight-only` to inspect one fold's inputs. Existing results are not silently skipped; changed settings require a new run.
 
-恢复使用同一折、同一配置和输出目录，传 `--resume` 从 `last.pt` 的最后完整 epoch 继续。
-不能恢复 epoch 中途的 batch。只有确认原作业已退出后才处理残留 `.running` 标记。
-恢复校验配置、数据和代码指纹；仅加载模型权重不等于恢复。
+Resume uses the same fold, configuration, and output directory, with `--resume` continuing from the last complete epoch in `last.pt`. Mid-epoch batches cannot be resumed. Handle a stale `.running` marker only after confirming that the original job has exited. Resume validates configuration, data, and code fingerprints; loading model weights alone is not a training resume.
 
-## 汇总、refit 与 holdout
+## Summarization, refit, and holdout
 
-每折在本地保存运行配置、历史、元数据、best／last checkpoint 和最佳验证概率；
-完整五折后执行：
+Each fold saves configuration, history, metadata, best/last checkpoints, and best validation probabilities locally. After all five folds complete:
 
 ```bash
 python scripts/summarize_cv.py --runs "$RUN_ROOT/E10" --manifests "$MANIFESTS"   --output "$RUN_ROOT/E10/summary"
@@ -120,33 +100,27 @@ python scripts/summarize_cv.py --runs "$RUN_ROOT/E07" --manifests "$MANIFESTS"  
 python scripts/collect_results.py --runs "$RUN_ROOT" --output "$RUN_ROOT/experiment_status.csv"
 ```
 
-缺失的其他实验会保持 planned，不会因仓库已有成绩而被收集器伪造为已运行。
-汇总拒绝缺折、smoke、混合来源或 OOF 覆盖错误；分别报告均值、样本标准差和 pooled OOF。
+Other missing experiments remain planned; the collector does not mark them as run simply because published scores exist. Summarization rejects missing folds, smoke runs, mixed provenance, and invalid OOF coverage, and reports the mean, sample SD, and pooled OOF separately.
 
-复现的 refit 必须使用同一次 CV 保存的完整 `cv_summary.json`，不是公开 `public_summary.json`：
+A reproduced refit must use the complete `cv_summary.json` saved by that CV run, not the public `public_summary.json`:
 
 ```bash
 python -m src.refit --cv-summary "$RUN_ROOT/E10/summary/cv_summary.json" --output "$RUN_ROOT/E10/refit"
 python -m src.refit --cv-summary "$RUN_ROOT/E07/summary/cv_summary.json" --output "$RUN_ROOT/E07/refit"
 ```
 
-Refit 采用各自五折最佳 epoch 中位数，独立初始化模型和优化器，在完整训练侧重新计算
-类别权重及元数据统计，无验证早停。已完成原实验的 E10／E07 轮数为 13／14。
-只有这两组已执行 refit；其他配置的中位数只是条件轮数。
+Refit uses the median of the five best epochs, independently initializes model and optimizer, and recalculates class weights and metadata statistics on the complete training side, with no validation early stopping. The original E10/E07 refits completed at 13/14 epochs. At that stage, only those two configurations had actually been refitted; other medians were conditional epoch counts. GPM's later refit is documented above.
 
-`src.refit` 会核对当前源码与 CV 来源一致。公开适配改变了源码指纹；若要复用历史运行摘要，
-必须使用其原冻结源码和匹配输入，不能绕过检查或将新交付 SHA 冒充训练时来源。
+`src.refit` checks that the current source matches the CV source. Public adaptations change the fingerprint. Reusing a historical run summary requires its original frozen source and matching inputs; do not bypass checks or substitute a later delivery SHA for training provenance.
 
-完成 refit 后再推理固定 holdout，以下以 E10 为例（E07 使用其自身 checkpoint）：
+Evaluate the fixed holdout after refit completes. This example uses E10; E07 requires its own checkpoint:
 
 ```bash
 python -m src.infer --checkpoint "$RUN_ROOT/E10/refit/best.pt"   --manifest "$MANIFESTS/milk_holdout.csv" --data-root "$DATA_ROOT"   --output "$RUN_ROOT/E10/refit/holdout_predictions.csv"
 python -m src.evaluate --class-schema 9 --id-column sample_id   --labels "$MANIFESTS/milk_holdout.csv"   --predictions "$RUN_ROOT/E10/refit/holdout_predictions.csv"   --output-dir "$RUN_ROOT/E10/refit/holdout_evaluation"
 ```
 
-推理拒绝普通 fold／未完成 refit 的 checkpoint，复用训练侧元数据，并核对冻结 holdout 哈希。
-本轮两模型角色在 holdout 前固定，结果不用于调参、选轮数或交换主模型／对照。
-[评估约定](evaluation.md) 保留 public 显式 labels 要求；新逐病例输出不能随公开交付上传。
+Inference rejects ordinary fold checkpoints and incomplete refits, reuses training-fitted metadata, and verifies the frozen holdout hash. E10/E07 roles were fixed before holdout evaluation; scores were not used for tuning, stopping-epoch selection, or swapping primary/control roles. The [evaluation contract](evaluation.md) retains the public interface's explicit-label requirement. New case-level outputs were not part of that original aggregate delivery.
 
 
 ## E11–E13: Additional Model Experiments
@@ -213,7 +187,7 @@ Fixed holdout inference continues to require a completed development-refit check
 
 ### Current Status
 
-E11–E13 implementations and configurations are integrated with the public data and evaluation interfaces. Offline validation of this public candidate is recorded in [the contribution record](contributions.md). This integration does not claim GPU validation of the exact public source tree.
+E11–E13 implementations and configurations are integrated with the public data and evaluation interfaces. This integration does not claim GPU validation of the exact public source tree.
 
 Aggregate E11–E14 five-fold results are included in the [result summary](../reports/experiments/20261115_e11_e14_summary/SUMMARY.md). The completed E00–E10 results and earlier refit and holdout evaluations remain unchanged.
 
