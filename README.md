@@ -16,7 +16,7 @@ below. [Report reproduction guide](docs/reproducibility.md) ·
 
 ## E14-GPM architecture
 
-![E14-GPM routes dermoscopy through PanDerm and MONET and an optional clinical photograph through ResNet-50. A gate scales the image features before the classifier combines them with concept features, metadata, and availability masks.](docs/figures/e14-gpm-architecture.svg)
+![E14-GPM routes dermoscopy through PanDerm and MONET and an optional clinical photograph through ResNet-50. A gate scales the image features before the classifier combines them with concept features, metadata, and availability masks.](docs/figures/e14-gpm-architecture.png)
 
 The gate learns a separate scale for each image view. When a clinical photograph
 is missing, the model skips the clinical encoder, uses zero clinical features,
